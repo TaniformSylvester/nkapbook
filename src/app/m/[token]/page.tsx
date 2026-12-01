@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Footer } from "@/components/Footer";
 import { LangSwitch } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
@@ -7,12 +8,18 @@ import { getT } from "@/i18n/server";
 import { clientIp } from "@/lib/client-ip";
 import { fmtDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { isPreviewBot } from "@/lib/bots";
 import type { Method } from "@/lib/offline/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { confirmPayout } from "./actions";
 
 // Private page: never indexed, never cached by shared caches (see next.config.ts headers).
-export const metadata: Metadata = { title: "My NkapBook", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: { absolute: "My NkapBook" },
+  description: "Your private njangi record. Keep this link to yourself.",
+  robots: { index: false, follow: false },
+  openGraph: { title: "My NkapBook", description: "Your private njangi record. Keep this link to yourself." },
+};
 export const dynamic = "force-dynamic";
 
 type Kind = "contribution_due" | "contribution_paid" | "payout" | "fine_charged" | "fine_paid" | "loan_disbursed" | "loan_interest"
@@ -36,6 +43,18 @@ const PAID_KINDS: Kind[] = ["contribution_paid", "fine_paid", "loan_repaid", "ev
 export default async function MemberPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   let v: View = { status: "not_found" };
+  // Link-preview robots (WhatsApp, Facebook, Telegram...) get a plain page: no member data, and the
+  // visit doesn't count as the member opening their link.
+  const preview = isPreviewBot((await headers()).get("user-agent"));
+  if (preview) {
+    const { lang, t } = await getT();
+    return (
+      <>
+        <header className="topbar"><Logo /><LangSwitch current={lang} t={t} /></header>
+        <main className="wrap"><p className="card">{t.me.privateNote}</p></main>
+      </>
+    );
+  }
   if (/^[A-Za-z0-9_-]{40,64}$/.test(token)) {
     try {
       const { data, error } = await supabaseAdmin().rpc("member_view", { p_token: token, p_ip: await clientIp() });

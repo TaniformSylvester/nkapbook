@@ -15,9 +15,9 @@ test("home page fits a 360px phone and has big enough touch targets", async ({ p
 test("language switch changes the page to Pidgin and French", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "PID" }).click();
-  await expect(page.getByRole("link", { name: "Sign in as official" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in as official" }).first()).toBeVisible();
   await page.getByRole("button", { name: "FR" }).click();
-  await expect(page.getByRole("link", { name: "Connexion des responsables" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Connexion des responsables" }).first()).toBeVisible();
 });
 
 test("official pages redirect to sign in", async ({ page }) => {

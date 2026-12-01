@@ -9,9 +9,12 @@ vi.mock("server-only", () => ({}));
 let view: unknown;
 let lang: "en" | "pcm" = "pcm";
 vi.mock("@/lib/supabase/admin", () => ({
-  supabaseAdmin: () => ({ rpc: async () => ({ data: view, error: null }) }),
+  supabaseAdmin: () => ({ rpc: async () => { rpcCalls++; return { data: view, error: null }; } }),
 }));
 vi.mock("@/lib/client-ip", () => ({ clientIp: async () => "127.0.0.1" }));
+let ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120.0 Mobile Safari/537.36";
+let rpcCalls = 0;
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent": ua }) }));
 vi.mock("@/i18n/server", () => ({
   getT: async () => ({ lang, t: lang === "pcm" ? pcm : en }),
 }));
@@ -73,5 +76,16 @@ describe("member page (My NkapBook)", () => {
   it("never shows other members' names beyond the next collector's first name", async () => {
     const html = await render();
     expect(html).not.toMatch(/Grace [A-Z]/);
+  });
+
+  it("a WhatsApp link preview gets no member data and doesn't count as opened", async () => {
+    view = mary;
+    ua = "WhatsApp/2.24.1.6 A";
+    rpcCalls = 0;
+    const html = await render();
+    expect(rpcCalls).toBe(0);
+    expect(html).not.toContain("Mary");
+    expect(html).not.toContain("45,000");
+    ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120.0 Mobile Safari/537.36";
   });
 });
