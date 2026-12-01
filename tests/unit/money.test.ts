@@ -42,3 +42,14 @@ describe("group currency in forms and reminders", () => {
     expect(text).not.toContain("FCFA");
   });
 });
+
+import { isPreviewBot } from "@/lib/bots";
+describe("link preview robots", () => {
+  it("recognises WhatsApp, Facebook and Telegram previews, not real phones", () => {
+    expect(isPreviewBot("WhatsApp/2.23.20.0 A")).toBe(true);
+    expect(isPreviewBot("facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)")).toBe(true);
+    expect(isPreviewBot("TelegramBot (like TwitterBot)")).toBe(true);
+    expect(isPreviewBot("Mozilla/5.0 (Linux; Android 13; SM-A145F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36")).toBe(false);
+    expect(isPreviewBot(null)).toBe(false);
+  });
+});

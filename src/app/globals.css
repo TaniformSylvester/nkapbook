@@ -233,3 +233,16 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .prose p, .prose li { line-height: 1.55; }
 .prose ul { padding-left: 20px; }
 .prose a { overflow-wrap: anywhere; }
+
+/* Home page sections */
+.landing { margin-top: var(--s5); }
+.landing h2 { margin: 0; font-size: 1.3rem; }
+.features { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.features h3 { margin: 0 0 var(--s1); font-size: 1.05rem; }
+.features p { margin: 0; }
+.steps { margin: 0; padding-left: 22px; display: grid; gap: var(--s2); }
+.steps li { line-height: 1.5; }
+.faq { border-bottom: 1px solid var(--line, #dfe6dc); padding: var(--s2) 0; }
+.faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.faq p { margin: var(--s1) 0 var(--s2); line-height: 1.55; }
