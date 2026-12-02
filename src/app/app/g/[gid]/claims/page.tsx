@@ -5,6 +5,7 @@ import { fmtDate } from "@/lib/dates";
 import { getGroupContext } from "@/lib/group";
 import { formatMoney } from "@/lib/money";
 import type { Method } from "@/lib/offline/types";
+import { PushSection } from "../PushSection";
 import { decideClaim } from "./actions";
 
 export const metadata = { title: "Payments to confirm" };
@@ -53,6 +54,7 @@ export default async function ClaimsPage({ params }: { params: Promise<{ gid: st
             </section>
           ))
         )}
+        <PushSection gid={gid} lang={lang} t={t} />
         {decided.length > 0 && (
           <section className="stack">
             <h2>{C.recent}</h2>
