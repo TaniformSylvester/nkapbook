@@ -56,3 +56,14 @@ describe("meeting summary for WhatsApp", () => {
     expect(composeSummary("pcm", input, "names")).toContain("Who still dey owe:");
   });
 });
+
+describe("meeting summary with several pots", () => {
+  it("names the pot next to each collector", () => {
+    const t = composeSummary("en", { ...input, snapshot: snap(members, { collectors: [
+      { slot_id: "s1", position: 1, hand_no: 1, member_id: "Mary Ndi", name: "Mary Ndi", payouts: [], pot_id: null, pot_name: null },
+      { slot_id: "s2", position: 1, hand_no: 1, member_id: "Peter Mbah", name: "Peter Mbah", payouts: [], pot_id: "p", pot_name: "Big njangi" },
+    ] }) }, "none");
+    expect(t).toContain("Mary Ndi collects at this meeting");
+    expect(t).toContain("Peter Mbah (Big njangi) collects at this meeting");
+  });
+});

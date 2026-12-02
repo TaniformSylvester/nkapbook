@@ -36,7 +36,7 @@ export default async function PrintMeeting({ params }: { params: Promise<{ gid: 
       {s.collectors.length > 0 && (
         <p><strong>{t.live.collectsToday}:</strong> {s.collectors.map((c) => {
           const p = c.payouts.find((x) => !x.reversed);
-          return `${c.name}${p ? ` (${fill(t.live.payoutDone, { amount: f(p.amount), method: t.methods[p.method] })}${p.confirmed ? ` ✓ ${fill(t.live.confirmed, { name: c.name })}` : ""})` : ""}`;
+          return `${c.name}${c.pot_name ? ` · ${c.pot_name}` : ""}${p ? ` (${fill(t.live.payoutDone, { amount: f(p.amount), method: t.methods[p.method] })}${p.confirmed ? ` ✓ ${fill(t.live.confirmed, { name: c.name })}` : ""})` : ""}`;
         }).join("; ")}</p>
       )}
       <div className="table-scroll" tabIndex={0} role="region" aria-label={X.totals}><table className="print-table">

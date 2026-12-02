@@ -16,10 +16,10 @@ export default async function MeetingsPage({ params }: { params: Promise<{ gid: 
   const { sb, group, lang, t } = await getGroupContext(gid);
   const [{ data: meetings }, { data: cycle }, { data: entries }, { data: nextSlot }] = await Promise.all([
     sb.from("meetings").select("id, date, status").eq("group_id", gid).order("date", { ascending: false }).limit(60).returns<Row[]>(),
-    sb.from("cycles").select("id, status").eq("group_id", gid).in("status", ["active"]).maybeSingle(),
+    sb.from("cycles").select("id, status").eq("group_id", gid).in("status", ["active"]).is("pot_id", null).maybeSingle(),
     sb.from("ledger_entries").select("meeting_id, kind, amount, reverses_entry_id").eq("group_id", gid)
       .in("kind", ["contribution_due", "contribution_paid"]).not("meeting_id", "is", null).returns<Sum[]>(),
-    sb.from("cycle_slots").select("planned_date").eq("group_id", gid).is("meeting_id", null).eq("collected_before", false).order("position").limit(1).maybeSingle(),
+    sb.from("cycle_slots").select("planned_date, cycles!inner(status, pot_id)").eq("group_id", gid).eq("cycles.status", "active").is("cycles.pot_id", null).is("meeting_id", null).eq("collected_before", false).order("position").limit(1).maybeSingle(),
   ]);
   const totals = new Map<string, { due: number; paid: number }>();
   for (const e of entries ?? []) {

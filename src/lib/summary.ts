@@ -37,7 +37,8 @@ export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): s
   if (marked.length > 0) lines.push(fill(m.present, { n: present, total: active.length }));
   for (const c of s.collectors) {
     const p = c.payouts.find((x) => !x.reversed);
-    lines.push(p ? fill(m.collector, { name: c.name, amount: f(p.amount) }) + (p.confirmed ? ` ${m.confirmed}` : "") : fill(m.collectorPending, { name: c.name }));
+    const name = c.pot_name ? `${c.name} (${c.pot_name})` : c.name;
+    lines.push(p ? fill(m.collector, { name, amount: f(p.amount) }) + (p.confirmed ? ` ${m.confirmed}` : "") : fill(m.collectorPending, { name }));
   }
   if (fines > 0) lines.push(fill(m.fines, { amount: f(fines) }));
   if (loans > 0) lines.push(fill(m.loans, { amount: f(loans) }));

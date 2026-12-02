@@ -22,7 +22,7 @@ export async function defaultReminderDate(sb: SupabaseClient, g: Group): Promise
 }
 
 export async function loadReminderRows(sb: SupabaseClient, g: Group, date: string, lang: Lang, withLink: boolean): Promise<ReminderRow[]> {
-  const [{ data: bals }, { data: members }, { data: links }, { data: slots }, { data: sent }, { data: meeting }] = await Promise.all([
+  const [{ data: bals }, { data: members }, { data: links }, { data: slots }, { data: sent }, { data: meeting }, { data: potHands }] = await Promise.all([
     sb.from("member_balances").select("member_id, contribution_owing, contributions_paid").eq("group_id", g.id),
     sb.from("members").select("id, name, phone, hands, whatsapp_opt_in").eq("group_id", g.id).eq("status", "active").order("name"),
     withLink ? sb.from("member_links").select("member_id, token").eq("group_id", g.id).is("revoked_at", null) : Promise.resolve({ data: [] }),
@@ -30,8 +30,15 @@ export async function loadReminderRows(sb: SupabaseClient, g: Group, date: strin
       .eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false).order("position"),
     sb.from("reminder_log").select("member_id, sent_at").eq("group_id", g.id).eq("for_date", date).order("sent_at"),
     sb.from("meetings").select("id").eq("group_id", g.id).eq("date", date).maybeSingle(),
+    sb.from("pot_members").select("member_id, hands, pots!inner(contribution_per_hand, status)").eq("group_id", g.id).eq("pots.status", "active"),
   ]);
   const bal = new Map((bals ?? []).map((b) => [b.member_id as string, b]));
+  // extra pots add to what each member pays at a meeting
+  const extra = new Map<string, number>();
+  for (const h of potHands ?? []) {
+    const p = h.pots as unknown as { contribution_per_hand: number };
+    extra.set(h.member_id as string, (extra.get(h.member_id as string) ?? 0) + (h.hands as number) * Number(p.contribution_per_hand));
+  }
   const link = new Map((links ?? []).map((l) => [l.member_id as string, l.token as string]));
   const turn = new Map<string, string>();
   for (const s of slots ?? []) if (!turn.has(s.member_id as string)) turn.set(s.member_id as string, s.planned_date as string);
@@ -40,7 +47,7 @@ export async function loadReminderRows(sb: SupabaseClient, g: Group, date: strin
   const day = fmtDate(lang, date, { weekday: "long", day: "numeric", month: "long" });
 
   return (members ?? []).map((m) => {
-    const amount = (m.hands as number) * g.contribution_per_hand;
+    const amount = (m.hands as number) * g.contribution_per_hand + (extra.get(m.id as string) ?? 0);
     const b = bal.get(m.id as string);
     // if the meeting is already open, its dues are in the balance: don't count them as "from before"
     const owing = Math.max(0, Number(b?.contribution_owing ?? 0) - (meeting ? amount : 0));

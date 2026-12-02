@@ -310,7 +310,7 @@ function Collectors({ view, t, fcfa, closed, record, mid }: {
   return (
     <>
       {view.collectors.map((c) => (
-        <CollectorCard key={c.slot_id} c={c} member={view.members.find((m) => m.id === c.member_id)} pot={view.totals.pot} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
+        <CollectorCard key={c.slot_id} c={c} member={view.members.find((m) => m.id === c.member_id)} pot={Math.round(Number(c.pot_amount ?? view.totals.pot))} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
       ))}
     </>
   );
@@ -343,7 +343,7 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
   return (
     <section className="mm-collector stack">
       <div>
-        <span className="turn">{t.live.collectsToday}</span>
+        <span className="turn">{t.live.collectsToday}{c.pot_name ? ` · ${c.pot_name}` : ""}</span>
         <h2 style={{ margin: "8px 0 0" }}>{c.name}{c.hand_no > 1 ? ` (${c.hand_no})` : ""}</h2>
         <p className="small">{fill(t.live.pot, { amount: fcfa(pot) })}</p>
       </div>
