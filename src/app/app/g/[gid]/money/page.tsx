@@ -51,6 +51,9 @@ export default async function MoneyPage({ params }: { params: Promise<{ gid: str
               <span className="row-sub">{fill(t.money.activeLoans, { n: loans?.length ?? 0, amount: f(loanTotal) })}{overdue > 0 && <span className="mm-owe"> · {fill(t.money.overdueLoans, { n: overdue })}</span>}</span>
             </span><span aria-hidden="true">›</span>
           </Link></li>
+          <li><Link className="row" href={`/app/g/${gid}/money/shareout`}>
+            <span className="row-main"><span className="row-title">{t.shareout.link}</span><span className="row-sub">{t.shareout.linkSub}</span></span><span aria-hidden="true">›</span>
+          </Link></li>
           <li><Link className="row" href={`/app/g/${gid}/money/events`}>
             <span className="row-main"><span className="row-title">{t.money.events}</span><span className="row-sub">{fill(t.money.openEvents, { n: events ?? 0 })}</span></span><span aria-hidden="true">›</span>
           </Link></li>
