@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/money";
 import { isPreviewBot } from "@/lib/bots";
 import type { Method } from "@/lib/offline/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { confirmPayout } from "./actions";
+import { claimPayment, confirmPayout } from "./actions";
 
 // Private page: never indexed, never cached by shared caches (see next.config.ts headers).
 export const metadata: Metadata = {
@@ -35,13 +35,19 @@ type View =
       turns: { position: number; hand_no: number; planned_date: string; meeting_date: string | null; collected_before?: boolean }[];
       payouts: { id: string; amount: number; method: Method; date: string; confirmed_at: string | null }[];
       history: { id: string; kind: Kind; amount: number; method: Method | null; date: string; correction: boolean; reason: string | null; corrected: boolean }[];
+      claims?: { id: string; amount: number; method: Method; reference: string; status: "pending" | "confirmed" | "rejected"; claimed_at: string }[];
     };
 
 // Money in (+) or owed/received (no sign) from the member's point of view.
 const PAID_KINDS: Kind[] = ["contribution_paid", "fine_paid", "loan_repaid", "event_paid", "fund_deposit"];
 
-export default async function MemberPage({ params }: { params: Promise<{ token: string }> }) {
+const CLAIM_RESULTS = ["ok", "duplicate", "invalid", "too_many", "rate_limited", "error"] as const;
+type ClaimResult = (typeof CLAIM_RESULTS)[number];
+
+export default async function MemberPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams?: Promise<{ claim?: string }> }) {
   const { token } = await params;
+  const claimed = (await searchParams)?.claim;
+  const claimResult = CLAIM_RESULTS.includes(claimed as ClaimResult) ? (claimed as ClaimResult) : null;
   let v: View = { status: "not_found" };
   // Link-preview robots (WhatsApp, Facebook, Telegram...) get a plain page: no member data, and the
   // visit doesn't count as the member opening their link.
@@ -131,6 +137,49 @@ export default async function MemberPage({ params }: { params: Promise<{ token: 
             {v.totals.loans_owing > 0 && <li className="row"><span className="row-main">{me.loans}</span><span className="num">{fcfa(v.totals.loans_owing)}</span></li>}
           </ul>
         )}
+
+        <section className="card stack" id="paid">
+          <h2 style={{ margin: 0 }}>{me.claim.title}</h2>
+          <p className="small muted" style={{ margin: 0 }}>{me.claim.lead}</p>
+          {claimResult && (
+            <p className={claimResult === "ok" ? "note small" : "error small"} role={claimResult === "ok" ? "status" : "alert"} style={{ margin: 0 }}>
+              {me.claim.results[claimResult]}
+            </p>
+          )}
+          <form action={claimPayment.bind(null, token)} className="stack">
+            <div className="grid2">
+              <div className="field">
+                <label htmlFor="claim-amount">{me.claim.amount}</label>
+                <input id="claim-amount" name="amount" className="input num" inputMode="numeric" pattern="[0-9 ,.]*" required defaultValue={v.totals.contribution_owing > 0 ? v.totals.contribution_owing : undefined} />
+              </div>
+              <div className="field">
+                <label htmlFor="claim-method">{me.claim.method}</label>
+                <select id="claim-method" name="method" className="input" defaultValue="mtn_momo">
+                  {(["mtn_momo", "orange_money", "bank"] as const).map((m) => <option key={m} value={m}>{t.methods[m]}</option>)}
+                </select>
+              </div>
+            </div>
+            <div className="field">
+              <label htmlFor="claim-ref">{me.claim.reference}</label>
+              <span className="hint" id="claim-ref-hint">{me.claim.referenceHint}</span>
+              <input id="claim-ref" name="reference" className="input" required minLength={4} maxLength={64} autoComplete="off" aria-describedby="claim-ref-hint" />
+            </div>
+            <button className="btn btn-block">{me.claim.send}</button>
+          </form>
+          {(v.claims ?? []).length > 0 && (
+            <ul className="list">
+              {(v.claims ?? []).map((c) => (
+                <li key={c.id} className="row">
+                  <span className="row-main">
+                    <span className="row-title">{fcfa(c.amount)} · {t.methods[c.method]}</span>
+                    <span className="row-sub">{day(c.claimed_at.slice(0, 10))} · {c.reference}</span>
+                  </span>
+                  <span className={`chip${c.status === "rejected" ? " chip-danger" : c.status === "pending" ? " chip-muted" : ""}`}>{me.claim.status[c.status]}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <section className="stack">
           <h2>{me.yourTurn}</h2>

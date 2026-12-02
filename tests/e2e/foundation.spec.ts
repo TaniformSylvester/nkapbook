@@ -42,7 +42,7 @@ test("PWA manifest and service worker are served", async ({ page, request }) => 
 });
 
 test("group pages are private: signed-out visitors go to sign in", async ({ page }) => {
-  for (const path of ["/app/new", "/app/g/00000000-0000-0000-0000-000000000000/members", "/app/g/00000000-0000-0000-0000-000000000000/meetings/00000000-0000-0000-0000-000000000000/summary", "/app/g/00000000-0000-0000-0000-000000000000/money/shareout", "/app/g/00000000-0000-0000-0000-000000000000/opening"]) {
+  for (const path of ["/app/new", "/app/g/00000000-0000-0000-0000-000000000000/members", "/app/g/00000000-0000-0000-0000-000000000000/meetings/00000000-0000-0000-0000-000000000000/summary", "/app/g/00000000-0000-0000-0000-000000000000/money/shareout", "/app/g/00000000-0000-0000-0000-000000000000/opening", "/app/g/00000000-0000-0000-0000-000000000000/claims"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login$/);
   }

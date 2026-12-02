@@ -18,7 +18,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "user-agent"
 vi.mock("@/i18n/server", () => ({
   getT: async () => ({ lang, t: lang === "pcm" ? pcm : en }),
 }));
-vi.mock("@/app/m/[token]/actions", () => ({ confirmPayout: () => {} }));
+vi.mock("@/app/m/[token]/actions", () => ({ confirmPayout: () => {}, claimPayment: () => {} }));
 vi.mock("@/components/actions", () => ({ setLang: () => {} }));
 
 const TOKEN = "A".repeat(43);
@@ -87,5 +87,21 @@ describe("member page (My NkapBook)", () => {
     expect(html).not.toContain("Mary");
     expect(html).not.toContain("45,000");
     ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120.0 Mobile Safari/537.36";
+  });
+});
+
+describe("member page: I've paid by MoMo", () => {
+  it("shows the form and the member's reports with their status", async () => {
+    view = { ...mary, claims: [
+      { id: "c1", amount: 5000, method: "mtn_momo", reference: "MP261204.1234", status: "pending", claimed_at: "2026-12-04T10:00:00Z" },
+      { id: "c2", amount: 3000, method: "orange_money", reference: "OM555666", status: "rejected", claimed_at: "2026-12-01T10:00:00Z" },
+    ] };
+    lang = "en";
+    const html = await render();
+    expect(html).toContain("Paid by MoMo or bank?");
+    expect(html).toContain('name="reference"');
+    expect(html).toContain("MP261204.1234");
+    expect(html).toContain("Waiting");
+    expect(html).toContain("Not received");
   });
 });
