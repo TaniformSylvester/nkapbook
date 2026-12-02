@@ -256,3 +256,8 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .segmented a[aria-current="true"] { border-color: var(--kotiz); background: var(--kotiz-tint); color: var(--forest); }
 .field .label { font-weight: 600; display: block; margin-bottom: var(--s1); }
 .wa-preview { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.95rem; line-height: 1.5; }
+
+/* Collector still owes: shown before the payout */
+.mm-owes { border: 2px solid var(--danger); background: var(--surface); border-radius: var(--radius-sm); padding: var(--s3); margin: 0; min-width: 0; }
+.mm-owes legend { padding: 0 var(--s1); color: var(--danger); }
+.mm-handcash { margin: 0; background: var(--surface); border-radius: var(--radius-sm); padding: var(--s3); }

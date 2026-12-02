@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fill, type Dict, type Lang } from "@/i18n";
 import { parseAmount } from "@/lib/forms";
 import { currencyLabel, formatMoney } from "@/lib/money";
-import { applyOps, remainingToday, type ViewMember } from "@/lib/offline/apply";
+import { allocateDeductions, applyOps, collectorDebts, deductByDefault, remainingToday, type ViewMember } from "@/lib/offline/apply";
 import { dropSynced, enqueue, listOps, loadSnapshot, markOps, removeOp, saveSnapshot } from "@/lib/offline/store";
 import { ATTENDANCE, METHODS, type Attendance, type Method, type Op, type QueuedOp, type Snapshot } from "@/lib/offline/types";
 import { supabaseBrowser } from "@/lib/supabase/browser";
@@ -310,19 +310,36 @@ function Collectors({ view, t, fcfa, closed, record, mid }: {
   return (
     <>
       {view.collectors.map((c) => (
-        <CollectorCard key={c.slot_id} c={c} pot={view.totals.pot} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
+        <CollectorCard key={c.slot_id} c={c} member={view.members.find((m) => m.id === c.member_id)} pot={view.totals.pot} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
       ))}
     </>
   );
 }
 
-function CollectorCard({ c, pot, t, fcfa, closed, record, mid }: {
-  c: ReturnType<typeof applyOps>["collectors"][number]; pot: number; t: MeetingText; fcfa: (n: number) => string;
+function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
+  c: ReturnType<typeof applyOps>["collectors"][number]; member?: ViewMember; pot: number; t: MeetingText; fcfa: (n: number) => string;
   closed: boolean; mid: string; record: (op: Op) => Promise<void>;
 }) {
   const [amount, setAmount] = useState(String(pot));
   const [method, setMethod] = useState<Method>("cash");
   const done = c.payouts.filter((p) => !p.reversed);
+  const debts = member ? collectorDebts(member) : [];
+  const [unticked, setUnticked] = useState<Set<string>>(new Set());
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const chosen = new Set(debts.filter((d) => (deductByDefault(d) ? !unticked.has(d.key) : ticked.has(d.key))).map((d) => d.key));
+  const toggle = (key: string, def: boolean, on: boolean) => {
+    const set = def ? new Set(unticked) : new Set(ticked);
+    if (def ? !on : on) set.add(key); else set.delete(key);
+    (def ? setUnticked : setTicked)(set);
+  };
+  const gross = parseAmount(amount) ?? 0;
+  const taken = allocateDeductions(debts, chosen, gross);
+  const takenTotal = taken.reduce((a, x) => a + x.amount, 0);
+  const owed = debts.reduce((a, d) => a + d.amount, 0);
+  const debtLabel = (d: (typeof debts)[number]) =>
+    d.kind === "contribution" ? fill(t.live.debtContribution, { amount: fcfa(d.amount) })
+    : d.kind === "fine" ? fill(t.live.debtFine, { type: t.fines.types[d.type], amount: fcfa(d.amount) })
+    : fill(d.overdue ? t.live.debtLoanOverdue : t.live.debtLoan, { amount: fcfa(d.amount) });
   return (
     <section className="mm-collector stack">
       <div>
@@ -339,9 +356,21 @@ function CollectorCard({ c, pot, t, fcfa, closed, record, mid }: {
       ))}
       {done.length === 0 && !closed && (
         <>
+          {debts.length > 0 && (
+            <fieldset className="mm-owes stack">
+              <legend><strong>{fill(t.live.owesWarn, { name: c.name, amount: fcfa(owed) })}</strong></legend>
+              <p className="small" style={{ margin: 0 }}>{t.live.deductTitle}</p>
+              {debts.map((d) => (
+                <label key={d.key} className="check">
+                  <input type="checkbox" checked={chosen.has(d.key)} onChange={(e) => toggle(d.key, deductByDefault(d), e.target.checked)} />
+                  <span>{debtLabel(d)}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="grid2">
             <div className="field">
-              <label htmlFor={`po-${c.slot_id}`}>{t.live.payoutAmount}</label>
+              <label htmlFor={`po-${c.slot_id}`}>{takenTotal > 0 ? t.live.payoutGross : t.live.payoutAmount}</label>
               <input id={`po-${c.slot_id}`} className="input num" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="field">
@@ -351,12 +380,26 @@ function CollectorCard({ c, pot, t, fcfa, closed, record, mid }: {
               </select>
             </div>
           </div>
+          {takenTotal > 0 && (
+            <p className="mm-handcash" role="status">
+              {fill(t.live.deducted, { amount: fcfa(takenTotal) })}<br />
+              <strong>{fill(t.live.handCash, { amount: fcfa(gross - takenTotal) })}</strong>
+            </p>
+          )}
           <button
             className="btn btn-block"
             disabled={!parseAmount(amount)}
-            onClick={() => {
+            onClick={async () => {
               const a = parseAmount(amount);
-              if (a) record({ type: "payout", id: uuid(), meeting_id: mid, slot_id: c.slot_id, amount: a, method, at: new Date().toISOString() });
+              if (!a) return;
+              const at = new Date().toISOString();
+              // The payout is the whole pot; what the collector owed is recorded as paid from it.
+              for (const { debt, amount: x } of allocateDeductions(debts, chosen, a)) {
+                if (debt.kind === "contribution" && member) await record({ type: "payment", id: uuid(), meeting_id: mid, member_id: member.id, amount: x, method: "other", at });
+                if (debt.kind === "fine") await record({ type: "fine_payment", id: uuid(), meeting_id: mid, fine_id: debt.fine_id, amount: x, method: "other", at });
+                if (debt.kind === "loan") await record({ type: "loan_repayment", id: uuid(), meeting_id: mid, loan_id: debt.loan_id, amount: x, method: "other", at });
+              }
+              await record({ type: "payout", id: uuid(), meeting_id: mid, slot_id: c.slot_id, amount: a, method, at });
             }}
           >
             {t.live.recordPayout}
