@@ -12,7 +12,7 @@ type Slot = { planned_date: string; hand_no: number; members: { name: string; ha
 export default async function GroupOverview({ params }: { params: Promise<{ gid: string }> }) {
   const { gid } = await params;
   const { sb, group, me, lang, t } = await getGroupContext(gid);
-  const [{ data: members }, { data: openMeeting }, { data: slots }, { data: bal }, { data: acc }, { data: overdue }, { count: meetingCount }] = await Promise.all([
+  const [{ data: members }, { data: openMeeting }, { data: slots }, { data: bal }, { data: acc }, { data: overdue }, { count: meetingCount }, { count: toConfirm }] = await Promise.all([
     sb.from("members").select("hands").eq("group_id", gid).eq("status", "active"),
     sb.from("meetings").select("id").eq("group_id", gid).eq("status", "open").order("date", { ascending: false }).limit(1).maybeSingle(),
     sb.from("cycle_slots").select("planned_date, hand_no, members(name, hands), cycles!inner(status)").eq("group_id", gid)
@@ -21,6 +21,7 @@ export default async function GroupOverview({ params }: { params: Promise<{ gid:
     sb.from("group_accounts").select("fund_balance").eq("group_id", gid).maybeSingle(),
     sb.from("loan_balances").select("id").eq("group_id", gid).eq("overdue", true),
     sb.from("meetings").select("id", { count: "exact", head: true }).eq("group_id", gid),
+    sb.from("payment_claims").select("id", { count: "exact", head: true }).eq("group_id", gid).eq("status", "pending"),
   ]);
   const f = (n: number) => formatMoney(n, lang, group.currency);
   const count = members?.length ?? 0;
@@ -37,6 +38,9 @@ export default async function GroupOverview({ params }: { params: Promise<{ gid:
       <AppHeader lang={lang} t={t} back="/app" title={group.name} sub={[group.town, scheduleText(t, group)].filter(Boolean).join(" · ")} />
       <main className="wrap stack">
         <SubscriptionNotice group={group} t={t} lang={lang} />
+        {(toConfirm ?? 0) > 0 && (
+          <Link className="btn btn-block btn-gold" href={`/app/g/${gid}/claims`}>{fill(t.claims.banner, { n: toConfirm ?? 0 })}</Link>
+        )}
         {openMeeting ? (
           <Link className="btn btn-block" href={`/app/g/${gid}/meetings/${openMeeting.id}`}>{t.meetings.continue}</Link>
         ) : count > 0 && (
