@@ -668,6 +668,14 @@ const fr: Dict = {
       footer: "Enregistré sur NkapBook · nkapbook.com",
     },
   },
+  invite: {
+    title: "Inviter un autre njangi",
+    lead: "Partagez le lien de votre groupe. Quand un njangi inscrit par ce lien paie son premier abonnement, vous recevez tous les deux un mois gratuit.",
+    share: "Partager sur WhatsApp",
+    stats: "{joined} groupe(s) inscrit(s) par votre lien · {rewarded} mois gratuit(s) gagné(s)",
+    waText: "Bonjour ! Notre njangi {group} tient ses comptes sur NkapBook : cotisations, tours, amendes et prêts, clairs pour tous, même sans réseau. Essayez avec votre groupe, les 2 premiers mois sont gratuits : {link}",
+    invited: "Un autre njangi vous a invité. Créez votre groupe : quand vous vous abonnez, vous recevez tous les deux un mois gratuit.",
+  },
   remind: {
     title: "Rappels",
     open: "Envoyer des rappels",
@@ -762,6 +770,7 @@ const fr: Dict = {
     waText: "Bonjour NkapBook, {group} ({ref}) a payé {amount} pour {months} mois. ID de transaction : ",
     renew: "Voir comment payer",
     history: "Paiements",
+    freeMonth: "Mois gratuit (invitation) · jusqu’au {date}",
     paymentRow: "{amount} pour {months} mois · jusqu’au {date}",
     notConfigured: "Les détails de paiement s’afficheront ici bientôt. En attendant, contactez NkapBook sur WhatsApp.",
     trialUntil: "Essai gratuit jusqu’au {date}.",

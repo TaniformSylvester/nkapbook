@@ -668,6 +668,14 @@ const en = {
       footer: "Recorded on NkapBook · nkapbook.com",
     },
   },
+  invite: {
+    title: "Invite another njangi",
+    lead: "Share your group’s link. When a njangi that joins through it pays its first subscription, you both get one month free.",
+    share: "Share on WhatsApp",
+    stats: "{joined} group(s) joined through your link · {rewarded} free month(s) earned",
+    waText: "Hello! Our njangi {group} keeps its records on NkapBook: contributions, turns, fines and loans, clear for everybody, even without network. Try it with your group, the first 2 months are free: {link}",
+    invited: "Another njangi invited you. Create your group: when you subscribe, you both get one month free.",
+  },
   remind: {
     title: "Reminders",
     open: "Send reminders",
@@ -762,6 +770,7 @@ const en = {
     waText: "Hello NkapBook, {group} ({ref}) has paid {amount} for {months} month(s). Transaction ID: ",
     renew: "See how to pay",
     history: "Payments",
+    freeMonth: "Free month (invitation) · until {date}",
     paymentRow: "{amount} for {months} month(s) · until {date}",
     notConfigured: "Payment details will be shown here soon. For now, ask NkapBook on WhatsApp.",
     trialUntil: "Free trial until {date}.",

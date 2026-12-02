@@ -1381,6 +1381,14 @@ const pcm: Dict = {
       footer: "E dey for NkapBook · nkapbook.com",
     },
   },
+  invite: {
+    title: "Invite another njangi",
+    lead: "Share your group link. When njangi weh join with am pay ein first subscription, una two go get one month free.",
+    share: "Share for WhatsApp",
+    stats: "{joined} group don join with your link · {rewarded} free month una don win",
+    waText: "Hello! Our njangi {group} di keep ein record for NkapBook: contribution, turn, fine and loan, clear for everybody, even when network no dey. Try am with your group, the first 2 months na free: {link}",
+    invited: "Another njangi don invite you. Create your group: when una pay subscription, una two go get one month free.",
+  },
   remind: {
     title: "Reminders",
     open: "Send reminders",
@@ -1475,6 +1483,7 @@ const pcm: Dict = {
     waText: "Hello NkapBook, {group} ({ref}) don pay {amount} for {months} month. Transaction ID: ",
     renew: "See how to pay",
     history: "Payments",
+    freeMonth: "Free month (invitation) · reach {date}",
     paymentRow: "{amount} for {months} month · reach {date}",
     notConfigured: "Payment details go show here soon. For now, ask NkapBook for WhatsApp.",
     trialUntil: "Free trial reach {date}.",
