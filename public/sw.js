@@ -63,3 +63,34 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("message", (e) => {
   if (e.data === "clear-pages") caches.delete(PAGES);
 });
+
+// Phone alerts for officials (e.g. a member reported a MoMo payment).
+self.addEventListener("push", (e) => {
+  let msg = { title: "NkapBook", body: "", url: "/app" };
+  try {
+    msg = { ...msg, ...(e.data ? e.data.json() : {}) };
+  } catch {
+    /* keep the default */
+  }
+  e.waitUntil(self.registration.showNotification(msg.title, {
+    body: msg.body,
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    tag: msg.tag || undefined,
+    data: { url: msg.url },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  // only ever open a page of this site
+  const target = new URL((e.notification.data && e.notification.data.url) || "/app", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => "focus" in c && "navigate" in c);
+      if (!open) return self.clients.openWindow(target.href);
+      return open.navigate(target.href).then((w) => (w || open).focus()).catch(() => self.clients.openWindow(target.href));
+    }),
+  );
+});

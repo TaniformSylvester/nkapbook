@@ -7,6 +7,7 @@ import { formatPhone } from "@/lib/phone";
 import type { Member } from "@/lib/types";
 import { updateGroup } from "../actions";
 import { PendingInvite, type Invite } from "../OfficialsBlocks";
+import { PushSection } from "../PushSection";
 import { SubscriptionSection } from "../Subscription";
 
 export default async function SettingsPage({ params }: { params: Promise<{ gid: string }> }) {
@@ -66,6 +67,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ gid: 
           ))}
           <p className="small muted">{isPresident ? t.officials.howTo : t.officials.onlyPresident}</p>
         </section>
+        <PushSection gid={gid} lang={lang} t={t} />
         <SubscriptionSection group={group} payments={subPayments ?? []} t={t} lang={lang} />
         <Link className="btn btn-ghost btn-block" href={`/app/g/${gid}/export`}>{t.exports.title}</Link>
       </main>
