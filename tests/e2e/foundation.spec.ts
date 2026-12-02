@@ -113,3 +113,19 @@ test("privacy and contact pages are public, linked from the home page, and fit a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await ctx.close();
 });
+
+test("an invite link remembers who invited this visitor and says so on the home page", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  await ctx.addCookies([{ name: "nk_lang", value: "en", url: "http://localhost:3100" }]);
+  const page = await ctx.newPage();
+  await page.goto("/r/NKAP-9D5117");
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("status").filter({ hasText: "Another njangi invited you" })).toBeVisible();
+  expect((await ctx.cookies()).find((c) => c.name === "nk_ref")?.value).toBe("NKAP-9D5117");
+  await ctx.close();
+  const other = await browser.newContext();
+  const p2 = await other.newPage();
+  await p2.goto("/r/not-a-code");
+  expect((await other.cookies()).find((c) => c.name === "nk_ref")).toBeUndefined();
+  await other.close();
+});

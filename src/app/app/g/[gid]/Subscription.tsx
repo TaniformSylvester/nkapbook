@@ -99,7 +99,7 @@ export function SubscriptionSection({ group, payments, t, lang }: { group: Group
           <ul className="small" style={{ paddingLeft: 18 }}>
             {payments.map((p) => (
               <li key={p.id}>
-                {fmtDate(lang, p.recorded_at, { day: "numeric", month: "short", year: "numeric" })}: {fill(S.paymentRow, { amount: f(p.amount), months: p.months, date: fmtDate(lang, p.paid_until_after) })}
+                {fmtDate(lang, p.recorded_at, { day: "numeric", month: "short", year: "numeric" })}: {p.amount === 0 ? fill(S.freeMonth, { date: fmtDate(lang, p.paid_until_after) }) : fill(S.paymentRow, { amount: f(p.amount), months: p.months, date: fmtDate(lang, p.paid_until_after) })}
               </li>
             ))}
           </ul>

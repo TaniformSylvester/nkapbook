@@ -1,7 +1,9 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { TopBar } from "@/components/TopBar";
 import { getT } from "@/i18n/server";
+import { REF_COOKIE } from "@/lib/referral";
 import { SITE, SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata = { alternates: { canonical: "/" } };
@@ -9,6 +11,7 @@ export const metadata = { alternates: { canonical: "/" } };
 export default async function Home() {
   const { lang, t } = await getT();
   const L = t.landing;
+  const invited = !!(await cookies()).get(REF_COOKIE);
   // Structured data so search engines understand what NkapBook is (and can show the questions as rich results).
   const jsonLd = [
     {
@@ -37,6 +40,7 @@ export default async function Home() {
       <main className="wrap stack">
         <h1>{t.home.headline}</h1>
         <p className="muted">{t.home.lead}</p>
+        {invited && <p className="note" role="status">{t.invite.invited}</p>}
         <p className="note">{t.home.neverHold}</p>
         <Link href="/login" className="btn btn-block">{t.home.cta}</Link>
         <p className="small muted">{t.home.forMembers}</p>
