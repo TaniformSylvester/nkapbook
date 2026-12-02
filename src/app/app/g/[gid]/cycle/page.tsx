@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppHeader } from "@/components/AppHeader";
 import { fill } from "@/i18n";
 import { getGroupContext } from "@/lib/group";
@@ -10,14 +11,22 @@ type Cycle = { id: string; number: number; status: "draft" | "active" | "complet
 type Slot = { id: string; position: number; member_id: string; hand_no: number; planned_date: string; meeting_id: string | null; collected_before: boolean };
 type Draw = { id: string; seed: string; drawn_at: string; drawn_by: string | null; witness_note: string | null };
 
-export default async function CyclePage({ params }: { params: Promise<{ gid: string }> }) {
+export default async function CyclePage({ params, searchParams }: { params: Promise<{ gid: string }>; searchParams: Promise<{ pot?: string }> }) {
   const { gid } = await params;
+  const potParam = (await searchParams).pot;
   const { sb, group, lang, t } = await getGroupContext(gid);
   const c = t.cycle;
-  const [{ data: cycle }, { data: members }] = await Promise.all([
-    sb.from("cycles").select("*").eq("group_id", gid).in("status", ["draft", "active"]).maybeSingle<Cycle>(),
+  const { data: pots } = await sb.from("pots").select("id, name, collectors_per_meeting").eq("group_id", gid).eq("status", "active").order("created_at");
+  const pot = (pots ?? []).find((p) => p.id === potParam) ?? null;
+  const potId = (pot?.id as string | undefined) ?? null;
+  let cycleQ = sb.from("cycles").select("*").eq("group_id", gid).in("status", ["draft", "active"]);
+  cycleQ = potId ? cycleQ.eq("pot_id", potId) : cycleQ.is("pot_id", null);
+  const [{ data: cycle }, { data: members }, { data: potHands }] = await Promise.all([
+    cycleQ.maybeSingle<Cycle>(),
     sb.from("members").select("*").eq("group_id", gid).order("name").returns<Member[]>(),
+    potId ? sb.from("pot_members").select("member_id, hands").eq("pot_id", potId) : Promise.resolve({ data: null }),
   ]);
+  const handsIn = potHands ? new Map(potHands.map((h) => [h.member_id as string, h.hands as number])) : null;
   const byId = new Map((members ?? []).map((m) => [m.id, m]));
   const [{ data: slots }, { data: draws }] = cycle
     ? await Promise.all([
@@ -26,11 +35,13 @@ export default async function CyclePage({ params }: { params: Promise<{ gid: str
       ])
     : [{ data: [] as Slot[] }, { data: [] as Draw[] }];
 
-  const active = (members ?? []).filter((m) => m.status === "active");
+  // in an extra pot, only its members, with the hands they hold in that pot
+  const active = (members ?? []).filter((m) => m.status === "active" && (!handsIn || handsIn.has(m.id)))
+    .map((m) => (handsIn ? { ...m, hands: handsIn.get(m.id)! } : m));
   const allHands: Hand[] = active.flatMap((m) => Array.from({ length: m.hands }, (_, i) => ({ member_id: m.id, name: m.name, hand_no: i + 1, hands: m.hands })));
   const currentOrder: Hand[] = (slots ?? []).map((s) => {
     const m = byId.get(s.member_id);
-    return { member_id: s.member_id, name: m?.name ?? "?", hand_no: s.hand_no, hands: m?.hands ?? 1 };
+    return { member_id: s.member_id, name: m?.name ?? "?", hand_no: s.hand_no, hands: handsIn?.get(s.member_id) ?? m?.hands ?? 1 };
   });
   const firstDate = cycle?.first_date ?? nextMeetingDate(group, new Date().toISOString().slice(0, 10));
   const fmt = (d: string) => new Date(d.length === 10 ? `${d}T12:00:00` : d).toLocaleDateString(lang === "fr" ? "fr-CM" : "en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -44,13 +55,21 @@ export default async function CyclePage({ params }: { params: Promise<{ gid: str
     <>
       <AppHeader lang={lang} t={t} back={`/app/g/${gid}/meetings`} title={c.title} sub={group.name} />
       <main className="wrap stack">
+        {(pots ?? []).length > 0 && (
+          <nav className="segmented" aria-label={t.pots.title}>
+            <Link href={`/app/g/${gid}/cycle`} aria-current={!potId ? "true" : undefined} replace>{t.pots.main}</Link>
+            {(pots ?? []).map((p) => (
+              <Link key={p.id as string} href={`/app/g/${gid}/cycle?pot=${p.id}`} aria-current={p.id === potId ? "true" : undefined} replace>{p.name as string}</Link>
+            ))}
+          </nav>
+        )}
         {!cycle ? (
           active.length === 0 ? (
             <p className="card">{c.noMembers}</p>
           ) : (
             <div className="card stack">
               <p>{c.none}</p>
-              <CycleForm t={formT} hands={allHands} firstDate={firstDate} action={saveCycle.bind(null, gid, null)} />
+              <CycleForm t={formT} hands={allHands} firstDate={firstDate} action={saveCycle.bind(null, gid, null, potId)} />
             </div>
           )
         ) : (
@@ -112,7 +131,7 @@ export default async function CyclePage({ params }: { params: Promise<{ gid: str
                 </form>
                 <details className="card">
                   <summary className="btn-link">{c.drawAgain} / {c.setManual}</summary>
-                  <CycleForm t={formT} hands={currentOrder} firstDate={firstDate} action={saveCycle.bind(null, gid, cycle.id)} submitDraw={c.drawAgain} />
+                  <CycleForm t={formT} hands={currentOrder} firstDate={firstDate} action={saveCycle.bind(null, gid, cycle.id, potId)} submitDraw={c.drawAgain} />
                 </details>
               </>
             )}

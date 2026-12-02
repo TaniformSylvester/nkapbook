@@ -8,6 +8,7 @@ import type { Member } from "@/lib/types";
 import { updateGroup } from "../actions";
 import { PendingInvite, type Invite } from "../OfficialsBlocks";
 import { InviteSection } from "../InviteSection";
+import { PotsSection } from "../PotsSection";
 import { PushSection } from "../PushSection";
 import { SubscriptionSection } from "../Subscription";
 
@@ -68,6 +69,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ gid: 
           ))}
           <p className="small muted">{isPresident ? t.officials.howTo : t.officials.onlyPresident}</p>
         </section>
+        <PotsSection sb={sb} gid={gid} currency={group.currency} lang={lang} t={t} />
         <PushSection gid={gid} lang={lang} t={t} />
         <InviteSection sb={sb} gid={gid} groupName={group.name} t={t} />
         <SubscriptionSection group={group} payments={subPayments ?? []} t={t} lang={lang} />

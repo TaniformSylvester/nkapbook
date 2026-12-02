@@ -18,12 +18,18 @@ export type SnapMember = {
   loans_paid_today: number;
   fines: SnapFine[];
   loans: SnapLoan[];
+  /** today's dues per pot (pot null = the main pot); only interesting when the group has extra pots */
+  dues?: { pot: string | null; amount: number }[];
 };
 export type FineType = "late_payment" | "absence" | "lateness" | "misconduct" | "custom";
 export type SnapFine = { id: string; type: FineType; balance: number };
 export type SnapLoan = { id: string; balance: number; due_date: string; overdue: boolean };
 export type SnapPayout = { id: string; amount: number; method: Method; reversed: boolean; confirmed: boolean };
-export type SnapCollector = { slot_id: string; position: number; hand_no: number; member_id: string; name: string; payouts: SnapPayout[] };
+export type SnapCollector = {
+  slot_id: string; position: number; hand_no: number; member_id: string; name: string; payouts: SnapPayout[];
+  /** the pot this turn belongs to (null = main pot) and its money for this collector */
+  pot_id?: string | null; pot_name?: string | null; pot_amount?: number;
+};
 
 /** What the server's meeting_snapshot() returns. */
 export type Snapshot = {
