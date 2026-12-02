@@ -246,3 +246,13 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .faq { border-bottom: 1px solid var(--line, #dfe6dc); padding: var(--s2) 0; }
 .faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .faq p { margin: var(--s1) 0 var(--s2); line-height: 1.55; }
+
+/* Link-based segmented choices (work without JavaScript) */
+.segmented a {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: var(--tap); padding: 0 var(--s2);
+  border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); font-weight: 600; font-size: 0.9rem;
+  color: inherit; text-decoration: none;
+}
+.segmented a[aria-current="true"] { border-color: var(--kotiz); background: var(--kotiz-tint); color: var(--forest); }
+.field .label { font-weight: 600; display: block; margin-bottom: var(--s1); }
+.wa-preview { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 0.95rem; line-height: 1.5; }
