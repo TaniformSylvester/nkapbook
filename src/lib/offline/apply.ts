@@ -126,3 +126,34 @@ export function applyOps(snap: Snapshot, ops: QueuedOp[]): View {
 export function remainingToday(m: Pick<SnapMember, "due_today" | "paid_today">): number {
   return Math.max(0, m.due_today - m.paid_today);
 }
+
+export type Debt =
+  | { kind: "contribution"; key: string; amount: number }
+  | { kind: "fine"; key: string; fine_id: string; type: SnapMember["fines"][number]["type"]; amount: number }
+  | { kind: "loan"; key: string; loan_id: string; amount: number; overdue: boolean };
+
+/** What a collector still owes when they collect: contributions (including today's), fines and loans. */
+export function collectorDebts(m: Pick<SnapMember, "owing_before" | "due_today" | "paid_today" | "fines" | "loans">): Debt[] {
+  const out: Debt[] = [];
+  const contrib = Math.max(0, m.owing_before + m.due_today - m.paid_today);
+  if (contrib > 0) out.push({ kind: "contribution", key: "contribution", amount: contrib });
+  for (const f of m.fines) if (f.balance > 0) out.push({ kind: "fine", key: `fine:${f.id}`, fine_id: f.id, type: f.type, amount: f.balance });
+  for (const l of m.loans) if (l.balance > 0) out.push({ kind: "loan", key: `loan:${l.id}`, loan_id: l.id, amount: l.balance, overdue: l.overdue });
+  return out;
+}
+
+/** Ticked by default: contributions and fines, and a loan only when it is overdue. */
+export const deductByDefault = (d: Debt) => d.kind !== "loan" || d.overdue;
+
+/** Takes the chosen debts from the payout, in order, never more than the payout itself. */
+export function allocateDeductions(debts: Debt[], chosen: Set<string>, payout: number): { debt: Debt; amount: number }[] {
+  let room = Math.max(0, payout);
+  const out: { debt: Debt; amount: number }[] = [];
+  for (const d of debts) {
+    if (!chosen.has(d.key) || room <= 0) continue;
+    const amount = Math.min(room, d.amount);
+    out.push({ debt: d, amount });
+    room -= amount;
+  }
+  return out;
+}
