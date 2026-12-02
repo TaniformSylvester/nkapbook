@@ -17,7 +17,7 @@ export async function defaultReminderDate(sb: SupabaseClient, g: Group): Promise
   const { data: open } = await sb.from("meetings").select("date").eq("group_id", g.id).eq("status", "open").gte("date", today).order("date").limit(1).maybeSingle();
   if (open) return open.date as string;
   const { data: slot } = await sb.from("cycle_slots").select("planned_date, cycles!inner(status)").eq("group_id", g.id)
-    .eq("cycles.status", "active").is("meeting_id", null).gte("planned_date", today).order("position").limit(1).maybeSingle();
+    .eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false).gte("planned_date", today).order("position").limit(1).maybeSingle();
   return (slot?.planned_date as string | undefined) ?? nextMeetingDate(g, today);
 }
 
@@ -27,7 +27,7 @@ export async function loadReminderRows(sb: SupabaseClient, g: Group, date: strin
     sb.from("members").select("id, name, phone, hands, whatsapp_opt_in").eq("group_id", g.id).eq("status", "active").order("name"),
     withLink ? sb.from("member_links").select("member_id, token").eq("group_id", g.id).is("revoked_at", null) : Promise.resolve({ data: [] }),
     sb.from("cycle_slots").select("member_id, planned_date, position, cycles!inner(status)").eq("group_id", g.id)
-      .eq("cycles.status", "active").is("meeting_id", null).order("position"),
+      .eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false).order("position"),
     sb.from("reminder_log").select("member_id, sent_at").eq("group_id", g.id).eq("for_date", date).order("sent_at"),
     sb.from("meetings").select("id").eq("group_id", g.id).eq("date", date).maybeSingle(),
   ]);

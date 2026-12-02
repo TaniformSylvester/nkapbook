@@ -261,3 +261,8 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .mm-owes { border: 2px solid var(--danger); background: var(--surface); border-radius: var(--radius-sm); padding: var(--s3); margin: 0; min-width: 0; }
 .mm-owes legend { padding: 0 var(--s1); color: var(--danger); }
 .mm-handcash { margin: 0; background: var(--surface); border-radius: var(--radius-sm); padding: var(--s3); }
+
+/* Opening balances: one card per member */
+.opening-member { margin: 0; min-width: 0; }
+.opening-member legend { padding: 0 var(--s1); }
+.opening-member .grid2 { align-items: end; }
