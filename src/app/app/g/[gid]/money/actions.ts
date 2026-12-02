@@ -1,10 +1,11 @@
 "use server";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { errorKey, type ActionResult } from "@/lib/actions";
 import { parseAmount } from "@/lib/forms";
 import { METHODS, type Method } from "@/lib/offline/types";
+import { loadShareout } from "@/lib/shareout-data";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -150,4 +151,33 @@ export async function eventPayout(gid: string, eventId: string, _p: ActionResult
   const amount = parseAmount(str(f, "amount"));
   if (!amount) return { error: "invalid" };
   return run(gid, [{ type: "event_payout", id: opId(f), event_id: eventId, amount, method: method(f) }]);
+}
+
+/** Same seed + same key = same id, so sending the share-out twice never records it twice. */
+function derivedId(seed: string, key: string) {
+  const h = createHash("sha256").update(`${seed}:${key}`).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+export async function recordShareout(gid: string, seed: string, _p: ActionResult, f: FormData): Promise<ActionResult> {
+  if (!UUID.test(gid) || !UUID.test(seed) || f.get("handed_over") !== "on") return { error: "invalid" };
+  const share = str(f, "share_method") === "equal" ? "equal" : "savings";
+  const sb = await supabaseServer();
+  const s = await loadShareout(sb, gid, share);
+  if (s.rows.length === 0 || s.unpaid.length > 0) return { error: "invalid" };
+  const at = new Date().toISOString();
+  const how = method(f);
+  const ops: Record<string, unknown>[] = [];
+  for (const r of s.rows) {
+    for (const l of r.loans) {
+      ops.push({ type: "loan_repayment", id: derivedId(seed, `loan:${l.loan_id}`), loan_id: l.loan_id, amount: l.amount, method: "other", reason: "Share-out", at });
+    }
+    if (r.share > 0) {
+      ops.push({ type: "fund_withdrawal", id: derivedId(seed, `out:${r.member_id}`), group_id: gid, member_id: r.member_id, amount: r.share, method: how, note: "Share-out", at });
+    }
+  }
+  const { error } = await sb.rpc("record_shareout", { p_id: seed, p_group: gid, p_method: s.method, p_total: s.value, p_members: s.rows.length, p_ops: ops });
+  if (error) return { error: errorKey(error), message: error.message };
+  revalidatePath(`/app/g/${gid}`, "layout");
+  return { ok: true };
 }
