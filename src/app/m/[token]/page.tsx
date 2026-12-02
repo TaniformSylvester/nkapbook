@@ -32,7 +32,7 @@ type View =
       group: { name: string; town: string | null; language: Lang; currency?: string };
       totals: { paid: number; contribution_owing: number; credit: number; fines_owing: number; loans_owing: number; events_owing: number; received: number };
       next: { date: string; collector: string } | null;
-      turns: { position: number; hand_no: number; planned_date: string; meeting_date: string | null }[];
+      turns: { position: number; hand_no: number; planned_date: string; meeting_date: string | null; collected_before?: boolean }[];
       payouts: { id: string; amount: number; method: Method; date: string; confirmed_at: string | null }[];
       history: { id: string; kind: Kind; amount: number; method: Method | null; date: string; correction: boolean; reason: string | null; corrected: boolean }[];
     };
@@ -89,8 +89,8 @@ export default async function MemberPage({ params }: { params: Promise<{ token: 
   }
 
   const owing = v.totals.contribution_owing + v.totals.fines_owing + v.totals.events_owing;
-  const upcoming = v.turns.filter((x) => !x.meeting_date);
-  const done = v.turns.filter((x) => x.meeting_date);
+  const upcoming = v.turns.filter((x) => !x.meeting_date && !x.collected_before);
+  const done = v.turns.filter((x) => x.meeting_date || x.collected_before);
   const toConfirm = v.payouts.filter((p) => !p.confirmed_at);
 
   return (
@@ -145,7 +145,7 @@ export default async function MemberPage({ params }: { params: Promise<{ token: 
               {upcoming.map((x) => <li key={x.position}>{fill(me.turnHand, { n: x.hand_no, date: day(x.planned_date) })}</li>)}
             </ul>
           )}
-          {done.map((x) => <p key={x.position} className="small">✓ {fill(me.turnDone, { date: day(x.meeting_date!) })}</p>)}
+          {done.map((x) => <p key={x.position} className="small">✓ {x.meeting_date ? fill(me.turnDone, { date: day(x.meeting_date) }) : me.turnBefore}</p>)}
           {v.payouts.filter((p) => p.confirmed_at).map((p) => (
             <p key={p.id} className="small muted">{fcfa(p.amount)} · {fill(me.confirmed, { date: day(p.confirmed_at!) })}</p>
           ))}

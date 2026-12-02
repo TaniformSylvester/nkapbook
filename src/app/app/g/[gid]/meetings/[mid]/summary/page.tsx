@@ -25,7 +25,7 @@ export default async function SummaryPage({ params, searchParams }: {
   const [{ data: acc }, { data: slot }] = await Promise.all([
     sb.from("group_accounts").select("fund_balance").eq("group_id", gid).maybeSingle(),
     sb.from("cycle_slots").select("planned_date, member_id, cycles!inner(status)").eq("group_id", gid)
-      .eq("cycles.status", "active").is("meeting_id", null).order("position").limit(1).maybeSingle(),
+      .eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false).order("position").limit(1).maybeSingle(),
   ]);
   let next: { date: string; name: string | null } | null = null;
   if (slot?.planned_date && (slot.planned_date as string) > s.meeting.date) {

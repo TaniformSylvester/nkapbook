@@ -18,6 +18,7 @@ export type Group = {
   fines_go_to_fund: boolean;
   collectors_per_meeting: number;
   paid_until: string | null;
+  opening_at?: string | null;
 };
 
 export type Member = {

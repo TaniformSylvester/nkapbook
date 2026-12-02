@@ -52,3 +52,12 @@ export async function completeCycle(gid: string, cycleId: string) {
   await sb.rpc("complete_cycle", { p_cycle: cycleId });
   revalidatePath(`/app/g/${gid}`, "layout");
 }
+
+/** Turns already collected in the notebook before the group moved to NkapBook. */
+export async function setCollectedBefore(gid: string, cycleId: string, form: FormData) {
+  const n = Number(form.get("count"));
+  if (!Number.isInteger(n) || n < 0) return;
+  const sb = await supabaseServer();
+  await sb.rpc("set_collected_before", { p_cycle: cycleId, p_count: n });
+  revalidatePath(`/app/g/${gid}`, "layout");
+}

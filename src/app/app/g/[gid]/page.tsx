@@ -12,14 +12,15 @@ type Slot = { planned_date: string; hand_no: number; members: { name: string; ha
 export default async function GroupOverview({ params }: { params: Promise<{ gid: string }> }) {
   const { gid } = await params;
   const { sb, group, me, lang, t } = await getGroupContext(gid);
-  const [{ data: members }, { data: openMeeting }, { data: slots }, { data: bal }, { data: acc }, { data: overdue }] = await Promise.all([
+  const [{ data: members }, { data: openMeeting }, { data: slots }, { data: bal }, { data: acc }, { data: overdue }, { count: meetingCount }] = await Promise.all([
     sb.from("members").select("hands").eq("group_id", gid).eq("status", "active"),
     sb.from("meetings").select("id").eq("group_id", gid).eq("status", "open").order("date", { ascending: false }).limit(1).maybeSingle(),
     sb.from("cycle_slots").select("planned_date, hand_no, members(name, hands), cycles!inner(status)").eq("group_id", gid)
-      .eq("cycles.status", "active").is("meeting_id", null).order("position").limit(Math.max(3, group.collectors_per_meeting)),
+      .eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false).order("position").limit(Math.max(3, group.collectors_per_meeting)),
     sb.from("member_balances").select("member_id, name, contribution_owing, fines_owing, loans_owing, events_owing").eq("group_id", gid).eq("status", "active"),
     sb.from("group_accounts").select("fund_balance").eq("group_id", gid).maybeSingle(),
     sb.from("loan_balances").select("id").eq("group_id", gid).eq("overdue", true),
+    sb.from("meetings").select("id", { count: "exact", head: true }).eq("group_id", gid),
   ]);
   const f = (n: number) => formatMoney(n, lang, group.currency);
   const count = members?.length ?? 0;
@@ -42,6 +43,12 @@ export default async function GroupOverview({ params }: { params: Promise<{ gid:
           <Link className="btn btn-block" href={`/app/g/${gid}/meetings`}>{t.meetings.open}</Link>
         )}
 
+        {count > 0 && !group.opening_at && (meetingCount ?? 0) === 0 && (
+          <Link className="card row" href={`/app/g/${gid}/opening`}>
+            <span className="row-main"><span className="row-title">{t.opening.link}</span><span className="row-sub">{t.opening.linkSub}</span></span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        )}
         {count > 0 && <Link className="btn btn-ghost btn-block" href={`/app/g/${gid}/reminders`}>{t.remind.open}</Link>}
         {next.length > 0 && (
           <section className="mm-collector stack">

@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   const sb = supabaseAdmin();
   const tomorrow = new Date(Date.now() + 86400000).toLocaleDateString("en-CA", { timeZone: "Africa/Douala" });
   const { data: slots } = await sb.from("cycle_slots").select("group_id, cycles!inner(status)")
-    .eq("planned_date", tomorrow).eq("cycles.status", "active").is("meeting_id", null);
+    .eq("planned_date", tomorrow).eq("cycles.status", "active").is("meeting_id", null).eq("collected_before", false);
   const groupIds = [...new Set((slots ?? []).map((s) => s.group_id as string))];
   let sent = 0;
   const errors: string[] = [];
