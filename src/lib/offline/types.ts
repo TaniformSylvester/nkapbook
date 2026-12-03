@@ -29,6 +29,8 @@ export type SnapCollector = {
   slot_id: string; position: number; hand_no: number; member_id: string; name: string; payouts: SnapPayout[];
   /** the pot this turn belongs to (null = main pot) and its money for this collector */
   pot_id?: string | null; pot_name?: string | null; pot_amount?: number;
+  /** winning bid for this turn (bidding njangi): taken from the pot, goes to the savings fund */
+  bid?: number;
 };
 
 /** What the server's meeting_snapshot() returns. */
@@ -40,6 +42,8 @@ export type Snapshot = {
   members: SnapMember[];
   /** ids of everything already saved for this meeting: the phone never counts these twice */
   entry_ids: string[];
+  /** bidding turn orders that still need a collector at this meeting */
+  bidding?: { cycle_id: string; pot_id: string | null; pot_name: string | null; places: number; bidders: { member_id: string; name: string; hands_left: number }[] }[];
 };
 
 type Base = { id: string; at: string; meeting_id: string };

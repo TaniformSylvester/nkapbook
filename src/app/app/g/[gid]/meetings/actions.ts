@@ -26,7 +26,8 @@ function readOrder(form: FormData) {
 }
 
 export async function saveCycle(gid: string, cycleId: string | null, potId: string | null, _prev: ActionResult, form: FormData): Promise<ActionResult> {
-  const method = form.get("method") === "manual" ? "manual" : "draw";
+  const m = form.get("method");
+  const method = m === "manual" ? "manual" : m === "bidding" ? "bidding" : "draw";
   const first = String(form.get("first_date") ?? "");
   const witness = String(form.get("witness") ?? "").slice(0, 500) || null;
   const order = method === "manual" ? readOrder(form) : null;
@@ -60,4 +61,21 @@ export async function setCollectedBefore(gid: string, cycleId: string, form: For
   const sb = await supabaseServer();
   await sb.rpc("set_collected_before", { p_cycle: cycleId, p_count: n });
   revalidatePath(`/app/g/${gid}`, "layout");
+}
+
+/** Bidding njangi: the winner of today's bid collects (pot minus bid; the bid goes to the savings fund). */
+export async function recordBid(gid: string, mid: string, potId: string | null, member: string, amount: number): Promise<string | null> {
+  if (!UUID.test(gid) || !UUID.test(mid) || !UUID.test(member) || (potId && !UUID.test(potId)) || !Number.isInteger(amount) || amount < 0) return "invalid";
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("record_bid", { p_meeting: mid, p_member: member, p_amount: amount, p_pot: potId });
+  revalidatePath(`/app/g/${gid}/meetings/${mid}`);
+  return error ? error.message : null;
+}
+
+export async function cancelBid(gid: string, mid: string, slotId: string): Promise<string | null> {
+  if (!UUID.test(gid) || !UUID.test(mid) || !UUID.test(slotId)) return "invalid";
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("cancel_bid", { p_slot: slotId });
+  revalidatePath(`/app/g/${gid}/meetings/${mid}`);
+  return error ? error.message : null;
 }

@@ -16,7 +16,7 @@ export default async function GroupOverview({ params }: { params: Promise<{ gid:
     sb.from("members").select("hands").eq("group_id", gid).eq("status", "active"),
     sb.from("meetings").select("id").eq("group_id", gid).eq("status", "open").order("date", { ascending: false }).limit(1).maybeSingle(),
     sb.from("cycle_slots").select("planned_date, hand_no, members(name, hands), cycles!inner(status, pot_id)").eq("group_id", gid)
-      .eq("cycles.status", "active").is("cycles.pot_id", null).is("meeting_id", null).eq("collected_before", false).order("position").limit(Math.max(3, group.collectors_per_meeting)),
+      .eq("cycles.status", "active").is("cycles.pot_id", null).not("planned_date", "is", null).is("meeting_id", null).eq("collected_before", false).order("position").limit(Math.max(3, group.collectors_per_meeting)),
     sb.from("member_balances").select("member_id, name, contribution_owing, fines_owing, loans_owing, events_owing").eq("group_id", gid).eq("status", "active"),
     sb.from("group_accounts").select("fund_balance").eq("group_id", gid).maybeSingle(),
     sb.from("loan_balances").select("id").eq("group_id", gid).eq("overdue", true),

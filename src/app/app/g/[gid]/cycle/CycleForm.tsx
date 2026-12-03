@@ -11,11 +11,11 @@ export function CycleForm({ t, hands, firstDate, action, initialMethod = "draw",
   hands: Hand[];
   firstDate: string;
   action: (prev: ActionResult, f: FormData) => Promise<ActionResult>;
-  initialMethod?: "draw" | "manual";
+  initialMethod?: "draw" | "manual" | "bidding";
   submitDraw?: string;
 }) {
   const [state, run, pending] = useActionState<ActionResult, FormData>(action, null);
-  const [method, setMethod] = useState<"draw" | "manual">(initialMethod);
+  const [method, setMethod] = useState<"draw" | "manual" | "bidding">(initialMethod);
   const [order, setOrder] = useState(hands);
   const c = t.cycle;
   const move = (i: number, d: -1 | 1) =>
@@ -37,7 +37,7 @@ export function CycleForm({ t, hands, firstDate, action, initialMethod = "draw",
       <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
         <legend style={{ fontWeight: 600, marginBottom: 4 }}>{c.method}</legend>
         <div className="segmented">
-          {(["draw", "manual"] as const).map((v) => (
+          {(["draw", "manual", "bidding"] as const).map((v) => (
             <label key={v}>
               <input type="radio" name="method" value={v} checked={method === v} onChange={() => setMethod(v)} />
               <span>{c[v]}</span>
@@ -45,7 +45,9 @@ export function CycleForm({ t, hands, firstDate, action, initialMethod = "draw",
           ))}
         </div>
       </fieldset>
-      {method === "draw" ? (
+      {method === "bidding" ? (
+        <p className="small muted" style={{ margin: 0 }}>{c.biddingHint}</p>
+      ) : method === "draw" ? (
         <div className="field">
           <label htmlFor="witness">{c.witness}</label>
           <span className="hint">{c.witnessHint}</span>
@@ -70,7 +72,7 @@ export function CycleForm({ t, hands, firstDate, action, initialMethod = "draw",
         </>
       )}
       <button className="btn btn-block" disabled={pending || hands.length === 0}>
-        {method === "draw" ? (submitDraw ?? c.runDraw) : c.saveOrder}
+        {method === "draw" ? (submitDraw ?? c.runDraw) : method === "bidding" ? c.saveBidding : c.saveOrder}
       </button>
     </form>
   );

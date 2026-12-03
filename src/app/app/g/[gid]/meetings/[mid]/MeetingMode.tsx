@@ -8,6 +8,7 @@ import { dropSynced, enqueue, listOps, loadSnapshot, markOps, removeOp, saveSnap
 import { ATTENDANCE, METHODS, type Attendance, type Method, type Op, type QueuedOp, type Snapshot } from "@/lib/offline/types";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { uuid } from "@/lib/uuid";
+import { cancelBid, recordBid } from "../actions";
 
 export type MeetingText = Pick<Dict, "live" | "methods" | "attendance" | "meetings" | "common" | "fines" | "loans">;
 type SyncState = "idle" | "saving" | "offline";
@@ -306,18 +307,60 @@ function Collectors({ view, t, fcfa, closed, record, mid }: {
   view: ReturnType<typeof applyOps>; t: MeetingText; fcfa: (n: number) => string; closed: boolean; mid: string;
   record: (op: Op) => Promise<void>;
 }) {
-  if (view.collectors.length === 0) return <p className="small muted">{t.live.noCollector}</p>;
+  const bidding = (view.bidding ?? []).filter((b) => b.places > 0);
+  if (view.collectors.length === 0 && bidding.length === 0) return <p className="small muted">{t.live.noCollector}</p>;
   return (
     <>
+      {!closed && bidding.map((b) => <BiddingBox key={b.cycle_id} b={b} t={t} gid={view.meeting.group_id} mid={mid} />)}
       {view.collectors.map((c) => (
-        <CollectorCard key={c.slot_id} c={c} member={view.members.find((m) => m.id === c.member_id)} pot={Math.round(Number(c.pot_amount ?? view.totals.pot))} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
+        <CollectorCard key={c.slot_id} c={{ ...c, gid: view.meeting.group_id }} member={view.members.find((m) => m.id === c.member_id)} pot={Math.round(Number(c.pot_amount ?? view.totals.pot))} t={t} fcfa={fcfa} closed={closed} record={record} mid={mid} />
       ))}
     </>
   );
 }
 
+/** Bidding njangi: record who won today's bid and how much. Needs network. */
+function BiddingBox({ b, t, gid, mid }: { b: NonNullable<ReturnType<typeof applyOps>["bidding"]>[number]; t: MeetingText; gid: string; mid: string }) {
+  const [member, setMember] = useState("");
+  const [amount, setAmount] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const online = typeof navigator === "undefined" || navigator.onLine !== false;
+  return (
+    <section className="mm-collector stack">
+      <div>
+        <span className="turn">{t.live.biddingTitle}</span>
+        {b.pot_name && <h2 style={{ margin: "8px 0 0" }}>{b.pot_name}</h2>}
+        <p className="small" style={{ margin: "8px 0 0" }}>{t.live.bidHint}</p>
+      </div>
+      <div className="grid2">
+        <div className="field">
+          <label htmlFor={`bw-${b.cycle_id}`}>{t.live.bidWinner}</label>
+          <select id={`bw-${b.cycle_id}`} className="input" value={member} onChange={(e) => setMember(e.target.value)}>
+            <option value="">—</option>
+            {b.bidders.map((x) => <option key={x.member_id} value={x.member_id}>{x.name}{x.hands_left > 1 ? ` (${x.hands_left})` : ""}</option>)}
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor={`ba-${b.cycle_id}`}>{t.live.bidAmount}</label>
+          <input id={`ba-${b.cycle_id}`} className="input num" inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </div>
+      </div>
+      {!online && <p className="small" style={{ margin: 0 }}>{t.live.bidOffline}</p>}
+      {err && <p className="error small" role="alert" style={{ margin: 0 }}>{err}</p>}
+      <button className="btn btn-block" disabled={!member || busy || !online} onClick={async () => {
+        const a = amount.trim() === "" ? 0 : parseAmount(amount);
+        if (a === null) return setErr(t.live.bidError);
+        setBusy(true);
+        const e = await recordBid(gid, mid, b.pot_id, member, a);
+        if (e) { setErr(t.live.bidError); setBusy(false); } else window.location.reload();
+      }}>{t.live.bidRecord}</button>
+    </section>
+  );
+}
+
 function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
-  c: ReturnType<typeof applyOps>["collectors"][number]; member?: ViewMember; pot: number; t: MeetingText; fcfa: (n: number) => string;
+  c: ReturnType<typeof applyOps>["collectors"][number] & { gid: string }; member?: ViewMember; pot: number; t: MeetingText; fcfa: (n: number) => string;
   closed: boolean; mid: string; record: (op: Op) => Promise<void>;
 }) {
   const [amount, setAmount] = useState(String(pot));
@@ -333,7 +376,8 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
     (def ? setUnticked : setTicked)(set);
   };
   const gross = parseAmount(amount) ?? 0;
-  const taken = allocateDeductions(debts, chosen, gross);
+  const bid = Math.round(Number(c.bid ?? 0));
+  const taken = allocateDeductions(debts, chosen, Math.max(0, gross - bid));
   const takenTotal = taken.reduce((a, x) => a + x.amount, 0);
   const owed = debts.reduce((a, d) => a + d.amount, 0);
   const debtLabel = (d: (typeof debts)[number]) =>
@@ -370,7 +414,7 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
           )}
           <div className="grid2">
             <div className="field">
-              <label htmlFor={`po-${c.slot_id}`}>{takenTotal > 0 ? t.live.payoutGross : t.live.payoutAmount}</label>
+              <label htmlFor={`po-${c.slot_id}`}>{takenTotal > 0 || bid > 0 ? t.live.payoutGross : t.live.payoutAmount}</label>
               <input id={`po-${c.slot_id}`} className="input num" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="field">
@@ -380,10 +424,19 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
               </select>
             </div>
           </div>
-          {takenTotal > 0 && (
+          {bid > 0 && (
+            <p className="small" style={{ margin: 0 }}>
+              {fill(t.live.bidLine, { amount: fcfa(bid) })}{" "}
+              <button type="button" className="btn-link" onClick={async () => {
+                const err = await cancelBid(c.gid, mid, c.slot_id);
+                if (!err) window.location.reload(); else alert(t.live.bidError);
+              }}>{t.live.bidCancel}</button>
+            </p>
+          )}
+          {(takenTotal > 0 || bid > 0) && (
             <p className="mm-handcash" role="status">
-              {fill(t.live.deducted, { amount: fcfa(takenTotal) })}<br />
-              <strong>{fill(t.live.handCash, { amount: fcfa(gross - takenTotal) })}</strong>
+              {takenTotal > 0 && <>{fill(t.live.deducted, { amount: fcfa(takenTotal) })}<br /></>}
+              <strong>{fill(t.live.handCash, { amount: fcfa(Math.max(0, gross - bid - takenTotal)) })}</strong>
             </p>
           )}
           <button
@@ -394,7 +447,7 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
               if (!a) return;
               const at = new Date().toISOString();
               // The payout is the whole pot; what the collector owed is recorded as paid from it.
-              for (const { debt, amount: x } of allocateDeductions(debts, chosen, a)) {
+              for (const { debt, amount: x } of allocateDeductions(debts, chosen, Math.max(0, a - bid))) {
                 if (debt.kind === "contribution" && member) await record({ type: "payment", id: uuid(), meeting_id: mid, member_id: member.id, amount: x, method: "other", at });
                 if (debt.kind === "fine") await record({ type: "fine_payment", id: uuid(), meeting_id: mid, fine_id: debt.fine_id, amount: x, method: "other", at });
                 if (debt.kind === "loan") await record({ type: "loan_repayment", id: uuid(), meeting_id: mid, loan_id: debt.loan_id, amount: x, method: "other", at });

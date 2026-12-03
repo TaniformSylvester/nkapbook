@@ -46,7 +46,7 @@ export default async function Statement({ params }: { params: Promise<{ gid: str
         </tbody>
       </table></div>
       {(slots ?? []).length > 0 && (
-        <p><strong>{t.me.yourTurn}:</strong> {(slots ?? []).map((s) => `${fmtDate(lang, s.planned_date as string)}${s.meeting_id ? " ✓" : ""}`).join(", ")}</p>
+        <p><strong>{t.me.yourTurn}:</strong> {(slots ?? []).map((s) => `${s.planned_date ? fmtDate(lang, s.planned_date as string) : t.cycle.byBidding}${s.meeting_id ? " ✓" : ""}`).join(", ")}</p>
       )}
       <h2>{t.me.history}</h2>
       <div className="table-scroll" tabIndex={0} role="region" aria-label={X.totals}><table className="print-table">

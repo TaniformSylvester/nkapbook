@@ -67,3 +67,12 @@ describe("meeting summary with several pots", () => {
     expect(t).toContain("Peter Mbah (Big njangi) collects at this meeting");
   });
 });
+
+describe("meeting summary with bidding", () => {
+  it("shows the winning bid next to the collector", () => {
+    const t = composeSummary("en", { ...input, snapshot: snap(members, { collectors: [
+      { slot_id: "s1", position: 1, hand_no: 1, member_id: "Mary Ndi", name: "Mary Ndi", payouts: [{ id: "p", amount: 15000, method: "cash", reversed: false, confirmed: false }], bid: 3000 },
+    ] }) }, "none");
+    expect(t).toContain("Mary Ndi received 15,000 FCFA (bid 3,000 FCFA)");
+  });
+});
