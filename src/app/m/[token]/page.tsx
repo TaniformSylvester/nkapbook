@@ -32,7 +32,7 @@ type View =
       group: { name: string; town: string | null; language: Lang; currency?: string };
       totals: { paid: number; contribution_owing: number; credit: number; fines_owing: number; loans_owing: number; events_owing: number; received: number };
       next: { date: string; collector: string } | null;
-      turns: { position: number; hand_no: number; planned_date: string; meeting_date: string | null; collected_before?: boolean; pot?: string | null }[];
+      turns: { position: number; hand_no: number; planned_date: string | null; meeting_date: string | null; collected_before?: boolean; pot?: string | null; bidding?: boolean }[];
       payouts: { id: string; amount: number; method: Method; date: string; confirmed_at: string | null }[];
       history: { id: string; kind: Kind; amount: number; method: Method | null; date: string; correction: boolean; reason: string | null; corrected: boolean }[];
       claims?: { id: string; amount: number; method: Method; reference: string; status: "pending" | "confirmed" | "rejected"; claimed_at: string }[];
@@ -186,12 +186,12 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           {upcoming.length === 0 && done.length === 0 && <p className="muted">{me.noTurn}</p>}
           {upcoming[0] && (
             <p className="turn-big">
-              <span className="turn">{fill(me.turnOn, { date: day(upcoming[0].planned_date) })}{upcoming[0].pot ? ` · ${upcoming[0].pot}` : ""}</span>
+              <span className="turn">{upcoming[0].planned_date ? fill(me.turnOn, { date: day(upcoming[0].planned_date) }) : me.turnBidding}{upcoming[0].pot ? ` · ${upcoming[0].pot}` : ""}</span>
             </p>
           )}
           {upcoming.length > 1 && (
             <ul className="small" style={{ margin: 0 }}>
-              {upcoming.map((x) => <li key={`${x.pot ?? ""}${x.position}`}>{fill(me.turnHand, { n: x.hand_no, date: day(x.planned_date) })}{x.pot ? ` · ${x.pot}` : ""}</li>)}
+              {upcoming.map((x) => <li key={`${x.pot ?? ""}${x.position}`}>{x.planned_date ? fill(me.turnHand, { n: x.hand_no, date: day(x.planned_date) }) : me.turnBidding}{x.pot ? ` · ${x.pot}` : ""}</li>)}
             </ul>
           )}
           {done.map((x) => <p key={`${x.pot ?? ""}${x.position}`} className="small">✓ {x.meeting_date ? fill(me.turnDone, { date: day(x.meeting_date) }) : me.turnBefore}{x.pot ? ` · ${x.pot}` : ""}</p>)}

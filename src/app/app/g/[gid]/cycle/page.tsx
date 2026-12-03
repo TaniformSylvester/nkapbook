@@ -104,9 +104,9 @@ export default async function CyclePage({ params, searchParams }: { params: Prom
                     <span className="num" style={{ width: 28 }}>{s.position}</span>
                     <span className="row-main">
                       <span className="row-title">{m?.name}{(m?.hands ?? 1) > 1 ? ` · ${fill(c.handNo, { n: s.hand_no })}` : ""}</span>
-                      <span className="row-sub">{fmt(s.planned_date)}</span>
+                      <span className="row-sub">{s.planned_date ? fmt(s.planned_date) : c.byBidding}</span>
                     </span>
-                    {done ? <span className="chip chip-muted">{s.collected_before && !s.meeting_id ? c.collectedBefore : c.collected}</span> : isNext && cycle.status === "active" ? <span className="turn">{c.next}</span> : null}
+                    {done ? <span className="chip chip-muted">{s.collected_before && !s.meeting_id ? c.collectedBefore : c.collected}</span> : isNext && cycle.status === "active" && cycle.order_method !== "bidding" ? <span className="turn">{c.next}</span> : null}
                   </li>
                 );
               })}

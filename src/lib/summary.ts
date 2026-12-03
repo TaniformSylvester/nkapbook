@@ -38,7 +38,8 @@ export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): s
   for (const c of s.collectors) {
     const p = c.payouts.find((x) => !x.reversed);
     const name = c.pot_name ? `${c.name} (${c.pot_name})` : c.name;
-    lines.push(p ? fill(m.collector, { name, amount: f(p.amount) }) + (p.confirmed ? ` ${m.confirmed}` : "") : fill(m.collectorPending, { name }));
+    const bid = Math.round(Number(c.bid ?? 0));
+    lines.push((p ? fill(m.collector, { name, amount: f(p.amount) }) + (p.confirmed ? ` ${m.confirmed}` : "") : fill(m.collectorPending, { name })) + (bid > 0 ? ` (${fill(m.bid, { amount: f(bid) })})` : ""));
   }
   if (fines > 0) lines.push(fill(m.fines, { amount: f(fines) }));
   if (loans > 0) lines.push(fill(m.loans, { amount: f(loans) }));
