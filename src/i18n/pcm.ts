@@ -1289,6 +1289,7 @@ const pcm: Dict = {
       next: "Next meeting: {date}. Na {name} go chop.",
       nextNoName: "Next meeting: {date}.",
       bid: "bid {amount}",
+      approved: "Na {names} approve am.",
       footer: "E dey for NkapBook · nkapbook.com",
     },
   },
@@ -1426,6 +1427,15 @@ const pcm: Dict = {
     close: "Close this pot",
     closeConfirm: "Close this pot? E no go add anything for next meetings. Ein records go stay.",
     closed: "This pot don close. Ein records dey keep.",
+  },
+  signoff: {
+    title: "Sign-off",
+    lead: "President and secretary go approve the record for this meeting with their own name. E replace signing for paper, and e go show for the printout and WhatsApp summary.",
+    approve: "Approve this record",
+    approveAgain: "Record don change: approve am again",
+    approvedOn: "Dem approve am {date}",
+    changed: "Dem approve am {date}, but the record don change after",
+    signedOn: "Approve with phone {date}",
   },
   remind: {
     title: "Reminders",

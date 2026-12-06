@@ -14,6 +14,7 @@ export type SummaryInput = {
   snapshot: Snapshot;
   fund?: number | null; // savings fund balance
   next?: { date: string; name: string | null } | null;
+  approvedBy?: string[]; // officials who signed off the records
 };
 
 export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): string {
@@ -58,6 +59,7 @@ export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): s
     const date = fmtDate(lang, d.next.date, { weekday: "long", day: "numeric", month: "long" });
     lines.push(d.next.name ? fill(m.next, { date, name: d.next.name }) : fill(m.nextNoName, { date }));
   }
+  if (d.approvedBy?.length) lines.push("", fill(m.approved, { names: d.approvedBy.join(", ") }));
   lines.push("", m.footer);
   return lines.join("\n");
 }
