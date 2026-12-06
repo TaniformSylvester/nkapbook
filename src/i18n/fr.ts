@@ -376,6 +376,7 @@ const fr: Dict = {
     correction: "Correction",
     correctedTag: "corrigé",
     noHistory: "Rien d’enregistré pour l’instant.",
+    officialSignIn: "Vous êtes président, secrétaire ou trésorier ? Connectez-vous pour gérer le groupe →",
     privateNote: "Cette page est privée. Ne partagez pas le lien.",
     revoked: "Ce lien ne fonctionne plus. Demandez le nouveau lien à votre secrétaire.",
     notFound: "Lien introuvable. Vérifiez que vous l’avez copié en entier, ou demandez à votre secrétaire.",
