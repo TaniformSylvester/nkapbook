@@ -33,7 +33,7 @@ type View =
       totals: { paid: number; contribution_owing: number; credit: number; fines_owing: number; loans_owing: number; events_owing: number; received: number };
       next: { date: string; collector: string } | null;
       turns: { position: number; hand_no: number; planned_date: string | null; meeting_date: string | null; collected_before?: boolean; pot?: string | null; bidding?: boolean }[];
-      payouts: { id: string; amount: number; method: Method; date: string; confirmed_at: string | null }[];
+      payouts: { id: string; amount: number; method: Method; date: string; confirmed_at: string | null; confirmed_via?: string | null }[];
       history: { id: string; kind: Kind; amount: number; method: Method | null; date: string; correction: boolean; reason: string | null; corrected: boolean }[];
       claims?: { id: string; amount: number; method: Method; reference: string; status: "pending" | "confirmed" | "rejected"; claimed_at: string }[];
     };
@@ -196,7 +196,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           )}
           {done.map((x) => <p key={`${x.pot ?? ""}${x.position}`} className="small">✓ {x.meeting_date ? fill(me.turnDone, { date: day(x.meeting_date) }) : me.turnBefore}{x.pot ? ` · ${x.pot}` : ""}</p>)}
           {v.payouts.filter((p) => p.confirmed_at).map((p) => (
-            <p key={p.id} className="small muted">{fcfa(p.amount)} · {fill(me.confirmed, { date: day(p.confirmed_at!) })}</p>
+            <p key={p.id} className="small muted">{fcfa(p.amount)} · {p.confirmed_via === "witnessed" ? fill(me.witnessed, { date: day(p.confirmed_at!) }) : fill(me.confirmed, { date: day(p.confirmed_at!) })}</p>
           ))}
           {v.next && (
             <p className="small muted">

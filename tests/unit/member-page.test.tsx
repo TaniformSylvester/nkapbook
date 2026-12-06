@@ -115,3 +115,13 @@ describe("member page: officials can find their app", () => {
     expect(html).toContain("Sign in to run the group");
   });
 });
+
+describe("member page: payout witnessed at the meeting", () => {
+  it("shows it as confirmed in person, and doesn't ask the member to confirm", async () => {
+    view = { ...mary, payouts: [{ id: "p9", amount: 50000, method: "cash", date: "2026-12-06", confirmed_at: "2026-12-06T11:00:00Z", confirmed_via: "witnessed" }] };
+    lang = "en";
+    const html = await render();
+    expect(html).toContain("Confirmed in person at the meeting");
+    expect(html).not.toContain("Yes, I received");
+  });
+});

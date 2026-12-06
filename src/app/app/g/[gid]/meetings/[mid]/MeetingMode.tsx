@@ -8,7 +8,7 @@ import { dropSynced, enqueue, listOps, loadSnapshot, markOps, removeOp, saveSnap
 import { ATTENDANCE, METHODS, type Attendance, type Method, type Op, type QueuedOp, type Snapshot } from "@/lib/offline/types";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { uuid } from "@/lib/uuid";
-import { cancelBid, recordBid } from "../actions";
+import { cancelBid, recordBid, witnessPayout } from "../actions";
 
 export type MeetingText = Pick<Dict, "live" | "methods" | "attendance" | "meetings" | "common" | "fines" | "loans">;
 type SyncState = "idle" | "saving" | "offline";
@@ -395,7 +395,17 @@ function CollectorCard({ c, member, pot, t, fcfa, closed, record, mid }: {
         <p key={p.id} className="small">
           ✓ {fill(t.live.payoutDone, { amount: fcfa(p.amount), method: t.methods[p.method] })}
           <br />
-          {p.confirmed ? fill(t.live.confirmed, { name: c.name }) : fill(t.live.awaitingConfirm, { name: c.name })}
+          {p.confirmed_via === "witnessed" ? t.live.witnessed : p.confirmed ? fill(t.live.confirmed, { name: c.name }) : fill(t.live.awaitingConfirm, { name: c.name })}
+          {!p.confirmed && (
+            <>
+              <br />
+              <button type="button" className="btn-link" onClick={async () => {
+                if (!confirm(fill(t.live.witnessConfirm, { name: c.name, amount: fcfa(p.amount) }))) return;
+                const err = await witnessPayout(c.gid, mid, p.id);
+                if (!err) window.location.reload(); else alert(t.live.bidError);
+              }}>{t.live.witness}</button>
+            </>
+          )}
         </p>
       ))}
       {done.length === 0 && !closed && (
