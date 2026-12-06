@@ -76,3 +76,10 @@ describe("meeting summary with bidding", () => {
     expect(t).toContain("Mary Ndi received 15,000 FCFA (bid 3,000 FCFA)");
   });
 });
+
+describe("meeting summary with sign-off", () => {
+  it("says who approved the records", () => {
+    expect(composeSummary("en", { ...input, approvedBy: ["Juicy", "MJ"] }, "none")).toContain("Approved by Juicy, MJ.");
+    expect(composeSummary("en", input, "none")).not.toContain("Approved by");
+  });
+});

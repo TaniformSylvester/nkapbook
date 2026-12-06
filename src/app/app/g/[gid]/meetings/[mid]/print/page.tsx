@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/dates";
 import { getGroupContext } from "@/lib/group";
 import { formatMoney } from "@/lib/money";
 import type { Snapshot } from "@/lib/offline/types";
+import { loadApprovals } from "../SignOff";
 
 export default async function PrintMeeting({ params }: { params: Promise<{ gid: string; mid: string }> }) {
   const { gid, mid } = await params;
@@ -18,6 +19,8 @@ export default async function PrintMeeting({ params }: { params: Promise<{ gid: 
     sb.from("fine_balances").select("member_name, type, charged").eq("meeting_id", mid),
     sb.from("members").select("name, role").eq("group_id", gid).neq("role", "member").eq("status", "active"),
   ]);
+  const approvals = await loadApprovals(sb, mid);
+  const approvedBy = new Map(approvals.filter((a) => !a.changed_after).map((a) => [a.name, a.approved_at]));
   const f = (n: number) => formatMoney(n, lang, group.currency);
   const X = t.exports;
   const due = s.members.reduce((a, m) => a + m.due_today, 0);
@@ -63,7 +66,15 @@ export default async function PrintMeeting({ params }: { params: Promise<{ gid: 
       {s.meeting.minutes && (<section><h2>{t.live.minutes}</h2><p style={{ whiteSpace: "pre-wrap" }}>{s.meeting.minutes}</p></section>)}
       <section>
         <h2>{X.signatures}</h2>
-        <div className="sigs">{(officials ?? []).map((o, i) => <div key={i}><span>{o.name as string}</span><small>{t.roles[o.role as keyof typeof t.roles]}</small></div>)}</div>
+        <div className="sigs">{(officials ?? []).map((o, i) => {
+          const at = approvedBy.get(o.name as string);
+          return (
+            <div key={i} className={at ? "signed" : undefined}>
+              {at && <strong className="small">✓ {fill(t.signoff.signedOn, { date: fmtDate(lang, at, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) })}</strong>}
+              <span>{o.name as string}</span><small>{t.roles[o.role as keyof typeof t.roles]}</small>
+            </div>
+          );
+        })}</div>
       </section>
       <p className="small muted">{fill(X.generated, { date: fmtDate(lang, new Date().toISOString(), { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) })}</p>
     </main>

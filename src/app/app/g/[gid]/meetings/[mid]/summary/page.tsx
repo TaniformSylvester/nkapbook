@@ -7,6 +7,7 @@ import { getGroupContext } from "@/lib/group";
 import type { Snapshot } from "@/lib/offline/types";
 import { composeSummary, OWING_MODES, type OwingMode } from "@/lib/summary";
 import { waLink } from "@/lib/whatsapp";
+import { loadApprovals } from "../SignOff";
 
 export const metadata = { title: "Meeting summary" };
 
@@ -33,9 +34,10 @@ export default async function SummaryPage({ params, searchParams }: {
     next = { date: slot.planned_date as string, name: (who?.name as string | undefined) ?? null };
   }
 
+  const approved = (await loadApprovals(sb, mid)).filter((a) => !a.changed_after).map((a) => a.name);
   const owing: OwingMode = OWING_MODES.includes(sp.o as OwingMode) ? (sp.o as OwingMode) : "names";
   const msgLang = isLang(sp.l) ? sp.l : group.language;
-  const text = composeSummary(msgLang, { group: group.name, currency: group.currency, snapshot: s, fund: Number(acc?.fund_balance ?? 0), next }, owing);
+  const text = composeSummary(msgLang, { group: group.name, currency: group.currency, snapshot: s, fund: Number(acc?.fund_balance ?? 0), next, approvedBy: approved }, owing);
   const S = t.summary;
   const href = (o: OwingMode, l: string) => `/app/g/${gid}/meetings/${mid}/summary?o=${o}&l=${l}`;
 

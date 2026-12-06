@@ -88,3 +88,11 @@ export async function witnessPayout(gid: string, mid: string, entryId: string): 
   revalidatePath(`/app/g/${gid}`, "layout");
   return error ? error.message : null;
 }
+
+/** Digital sign-off of a closed meeting, in the signed-in official's name. */
+export async function approveMeeting(gid: string, mid: string) {
+  if (!UUID.test(gid) || !UUID.test(mid)) return;
+  const sb = await supabaseServer();
+  await sb.rpc("approve_meeting", { p_meeting: mid });
+  revalidatePath(`/app/g/${gid}/meetings/${mid}`);
+}

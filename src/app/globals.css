@@ -268,3 +268,5 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .opening-member .grid2 { align-items: end; }
 .btn-gold { background: var(--gold); color: var(--ink); border-color: var(--gold); }
 .official-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--kotiz); font-weight: 600; }
+.sigs div.signed { border-top-style: dashed; margin-top: 16px; }
+.sigs div.signed strong { color: var(--kotiz); }

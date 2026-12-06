@@ -576,6 +576,7 @@ const fr: Dict = {
       next: "Prochaine réunion : {date}. {name} bouffe.",
       nextNoName: "Prochaine réunion : {date}.",
       bid: "enchère {amount}",
+      approved: "Validé par {names}.",
       footer: "Enregistré sur NkapBook · nkapbook.com",
     },
   },
@@ -713,6 +714,15 @@ const fr: Dict = {
     close: "Fermer cette caisse",
     closeConfirm: "Fermer cette caisse ? Elle n’ajoutera plus rien aux prochaines réunions. Ses registres restent.",
     closed: "Cette caisse est fermée. Ses registres sont conservés.",
+  },
+  signoff: {
+    title: "Validation",
+    lead: "Le président et le secrétaire valident les registres de cette réunion en leur nom. Cela remplace la signature sur papier et apparaît sur l’impression et le résumé WhatsApp.",
+    approve: "Valider ces registres",
+    approveAgain: "Registres modifiés : valider à nouveau",
+    approvedOn: "Validé {date}",
+    changed: "Validé {date}, mais les registres ont changé depuis",
+    signedOn: "Validé numériquement {date}",
   },
   remind: {
     title: "Rappels",

@@ -576,6 +576,7 @@ const en = {
       next: "Next meeting: {date}. {name} collects.",
       nextNoName: "Next meeting: {date}.",
       bid: "bid {amount}",
+      approved: "Approved by {names}.",
       footer: "Recorded on NkapBook · nkapbook.com",
     },
   },
@@ -713,6 +714,15 @@ const en = {
     close: "Close this pot",
     closeConfirm: "Close this pot? It won’t add anything at future meetings. Its records stay.",
     closed: "This pot is closed. Its records are kept.",
+  },
+  signoff: {
+    title: "Sign-off",
+    lead: "The president and secretary approve the records of this meeting in their own name. It replaces signing on paper and shows on the printout and the WhatsApp summary.",
+    approve: "Approve these records",
+    approveAgain: "Records changed: approve again",
+    approvedOn: "Approved {date}",
+    changed: "Approved {date}, but the records changed afterwards",
+    signedOn: "Approved digitally {date}",
   },
   remind: {
     title: "Reminders",
