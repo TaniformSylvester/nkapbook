@@ -79,3 +79,12 @@ export async function cancelBid(gid: string, mid: string, slotId: string): Promi
   revalidatePath(`/app/g/${gid}/meetings/${mid}`);
   return error ? error.message : null;
 }
+
+/** An official saw the collector receive the money: confirm the payout for them ("witnessed"). */
+export async function witnessPayout(gid: string, mid: string, entryId: string): Promise<string | null> {
+  if (!UUID.test(gid) || !UUID.test(mid) || !UUID.test(entryId)) return "invalid";
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("witness_payout", { p_entry: entryId });
+  revalidatePath(`/app/g/${gid}`, "layout");
+  return error ? error.message : null;
+}

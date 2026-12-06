@@ -24,7 +24,7 @@ export type SnapMember = {
 export type FineType = "late_payment" | "absence" | "lateness" | "misconduct" | "custom";
 export type SnapFine = { id: string; type: FineType; balance: number };
 export type SnapLoan = { id: string; balance: number; due_date: string; overdue: boolean };
-export type SnapPayout = { id: string; amount: number; method: Method; reversed: boolean; confirmed: boolean };
+export type SnapPayout = { id: string; amount: number; method: Method; reversed: boolean; confirmed: boolean; confirmed_via?: "member_link" | "witnessed" | null };
 export type SnapCollector = {
   slot_id: string; position: number; hand_no: number; member_id: string; name: string; payouts: SnapPayout[];
   /** the pot this turn belongs to (null = main pot) and its money for this collector */
