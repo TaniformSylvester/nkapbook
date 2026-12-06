@@ -1089,6 +1089,7 @@ const pcm: Dict = {
     correction: "Correction",
     correctedTag: "dem don correct am",
     noHistory: "Nothing never dey yet.",
+    officialSignIn: "You be president, secretary or treasurer? Sign in make you run the group →",
     privateNote: "This page na for you alone. No share the link.",
     revoked: "This link no di work again. Ask your secretary make e send you the new one.",
     notFound: "We no fit find this link. Check say you copy all of am, or ask your secretary.",

@@ -105,3 +105,13 @@ describe("member page: I've paid by MoMo", () => {
     expect(html).toContain("Not received");
   });
 });
+
+describe("member page: officials can find their app", () => {
+  it("links to the officials' sign-in", async () => {
+    view = mary;
+    lang = "en";
+    const html = await render();
+    expect(html).toContain('href="/app"');
+    expect(html).toContain("Sign in to run the group");
+  });
+});

@@ -234,6 +234,9 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           )}
         </section>
         <p className="small muted">🔒 {me.privateNote}</p>
+        <p className="small" style={{ margin: 0 }}>
+          <a href="/app" className="official-link">{me.officialSignIn}</a>
+        </p>
       </main>
       <Footer t={t} />
     </>

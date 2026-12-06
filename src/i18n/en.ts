@@ -376,6 +376,7 @@ const en = {
     correction: "Correction",
     correctedTag: "corrected",
     noHistory: "Nothing recorded yet.",
+    officialSignIn: "Are you the president, secretary or treasurer? Sign in to run the group →",
     privateNote: "This page is private to you. Don’t share the link.",
     revoked: "This link no longer works. Ask your secretary to send you the new one.",
     notFound: "We can’t find this link. Check that you copied all of it, or ask your secretary.",
