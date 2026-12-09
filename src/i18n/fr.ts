@@ -21,6 +21,7 @@ const fr: Dict = {
     contact: "Contact",
     privacy: "Confidentialité",
     englishOnly: "Cette page existe en anglais et en français seulement.",
+    operator: "NkapBook est un service de {operator}, {place}.",
   },
   contact: {
     title: "Contacter NkapBook",
@@ -30,6 +31,7 @@ const fr: Dict = {
     waText: "Bonjour NkapBook, ",
     reply: "Nous répondons en général sous un jour ouvrable.",
     members: "Membres : pour une question sur vos cotisations, votre tour ou votre solde, demandez d’abord au secrétaire ou au trésorier de votre groupe. NkapBook ne fait que tenir les registres et ne peut ni voir ni déplacer l’argent de votre groupe.",
+    operator: "NkapBook est exploité par {operator}, immatriculée à {place} (RCCM {rccm}).",
   },
   home: {
     headline: "Les comptes de votre njangi, clairs pour tout le monde.",
@@ -828,6 +830,8 @@ const fr: Dict = {
     pausedShort: "Les nouvelles réunions sont en pause jusqu’au renouvellement de l’abonnement.",
     prices: "1 mois {m1} · 6 mois {m6} · 12 mois {m12}",
     payByCard: "Payer par carte",
+    inApp: "Les paiements de l’abonnement ne se font pas dans cette application. Vos registres restent en sécurité quoi qu’il arrive.",
+    details: "Voir l’abonnement",
   },
   offlinePage: {
     title: "Pas de réseau",

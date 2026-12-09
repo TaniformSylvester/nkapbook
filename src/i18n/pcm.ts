@@ -734,6 +734,7 @@ const pcm: Dict = {
     contact: "Contact",
     privacy: "Privacy",
     englishOnly: "This page dey only for English and French.",
+    operator: "NkapBook na service from {operator}, {place}.",
   },
   contact: {
     title: "Contact NkapBook",
@@ -743,6 +744,7 @@ const pcm: Dict = {
     waText: "Hello NkapBook, ",
     reply: "We dey normally answer inside one working day.",
     members: "Members: if you get question about your contribution, your turn or your balance, ask your group secretary or treasurer first. NkapBook only dey keep the records, e no fit see or move your group money.",
+    operator: "Na {operator} dey run NkapBook. E register for {place} (RCCM {rccm}).",
   },
   home: {
     headline: "Your njangi record, clear for everybody.",
@@ -1541,6 +1543,8 @@ const pcm: Dict = {
     pausedShort: "New meeting don stop until una renew the subscription.",
     prices: "1 month {m1} · 6 months {m6} · 12 months {m12}",
     payByCard: "Pay with card",
+    inApp: "Una no dey pay subscription inside this app. Your records go stay safe anyhow.",
+    details: "See subscription",
   },
   offlinePage: {
     title: "Network no dey",

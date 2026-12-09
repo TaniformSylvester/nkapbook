@@ -1,7 +1,8 @@
 import { Footer } from "@/components/Footer";
 import { TopBar } from "@/components/TopBar";
 import { getT } from "@/i18n/server";
-import { SUPPORT_EMAIL, supportWhatsapp } from "@/lib/site";
+import { fill } from "@/i18n";
+import { OPERATOR, OPERATOR_PLACE, OPERATOR_RCCM, SUPPORT_EMAIL, supportWhatsapp } from "@/lib/site";
 import { waLink } from "@/lib/whatsapp";
 
 export async function generateMetadata() {
@@ -32,6 +33,7 @@ export default async function ContactPage() {
           <p className="small muted" style={{ margin: 0 }}>{C.reply}</p>
         </div>
         <p className="note small">{C.members}</p>
+        <p className="small muted">{fill(C.operator, { operator: OPERATOR, place: OPERATOR_PLACE, rccm: OPERATOR_RCCM })}</p>
       </main>
       <Footer t={t} />
     </>
