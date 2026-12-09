@@ -8,6 +8,8 @@ export function Footer({ t }: { t: Dict }) {
       <Link href="/contact">{t.footer.contact}</Link>
       <span aria-hidden="true">·</span>
       <Link href="/privacy">{t.footer.privacy}</Link>
+      <span aria-hidden="true">·</span>
+      <Link href="/terms">{t.footer.terms}</Link>
       <span className="footer-operator">{fill(t.footer.operator, { operator: OPERATOR, place: OPERATOR_PLACE })}</span>
     </footer>
   );

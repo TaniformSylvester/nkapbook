@@ -20,6 +20,7 @@ const fr: Dict = {
   footer: {
     contact: "Contact",
     privacy: "Confidentialité",
+    terms: "Conditions",
     englishOnly: "Cette page existe en anglais et en français seulement.",
     operator: "NkapBook est un service de {operator}, {place}.",
   },
@@ -148,6 +149,9 @@ const fr: Dict = {
     create: "Créer le groupe",
     save: "Enregistrer",
     saved: "Enregistré.",
+    accept: "En créant un groupe, vous acceptez les {terms} et la {privacy}.",
+    termsLink: "conditions d’utilisation",
+    privacyLink: "politique de confidentialité",
   },
   group: {
     perHand: "{amount} par main",

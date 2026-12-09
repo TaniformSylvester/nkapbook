@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/ActionForm";
 import { AppHeader } from "@/components/AppHeader";
@@ -18,6 +19,17 @@ export default async function NewGroup() {
         <ActionForm action={createGroup} errors={t.errors} submit={t.groupForm.create} className="card stack">
           <GroupFields t={t} withYourName />
         </ActionForm>
+        <p className="small muted">
+          {(() => {
+            const [a, rest] = t.groupForm.accept.split("{terms}");
+            const [b, c] = (rest ?? "").split("{privacy}");
+            return (
+              <>
+                {a}<Link href="/terms">{t.groupForm.termsLink}</Link>{b}<Link href="/privacy">{t.groupForm.privacyLink}</Link>{c}
+              </>
+            );
+          })()}
+        </p>
       </main>
     </>
   );

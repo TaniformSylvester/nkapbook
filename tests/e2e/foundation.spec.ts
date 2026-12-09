@@ -73,7 +73,7 @@ test("public pages pass an automated accessibility scan (WCAG 2.1 AA) in all thr
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   for (const lang of ["en", "fr", "pcm"]) {
     await context.addCookies([{ name: "nk_lang", value: lang, url: "http://localhost:3100" }]);
-    for (const path of ["/", "/login", "/offline", "/m/not-a-real-token", "/privacy", "/contact"]) {
+    for (const path of ["/", "/login", "/offline", "/m/not-a-real-token", "/privacy", "/contact", "/terms"]) {
       await page.goto(path);
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
       expect(r.violations.map((v) => `${lang} ${path}: ${v.id}`)).toEqual([]);
@@ -107,6 +107,10 @@ test("privacy and contact pages are public, linked from the home page, and fit a
   await page.click("footer >> text=Confidentialité");
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.locator("h1")).toHaveText("Politique de confidentialité");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.click("footer >> text=Conditions");
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.locator("h1")).toHaveText("Conditions d’utilisation");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await page.click("footer >> text=Contact");
   await expect(page.locator('a[href="mailto:support@nkapbook.com"]')).toBeVisible();
