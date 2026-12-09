@@ -1,11 +1,11 @@
 // The privacy policy, in English and French. Pidgin readers see the English version.
 // Keep this in line with what the app really does: if you add a service provider or collect
 // something new, update it here and change UPDATED.
-import { SUPPORT_EMAIL } from "@/lib/site";
+import { OPERATOR, OPERATOR_RCCM, SUPPORT_EMAIL } from "@/lib/site";
 
-export const UPDATED = "2026-11-28";
+export const UPDATED = "2026-12-09";
 
-export type Section = { h: string; p?: string[]; ul?: string[] };
+export type Section = { id?: string; h: string; p?: string[]; ul?: string[] };
 export type Policy = { title: string; updated: string; intro: string[]; sections: Section[] };
 
 const en: Policy = {
@@ -17,11 +17,18 @@ const en: Policy = {
   ],
   sections: [
     {
+      h: "Who we are",
+      p: [`NkapBook is run by ${OPERATOR}, a business registered in Bamenda, Cameroon (trade register RCCM ${OPERATOR_RCCM}). You can reach us at ${SUPPORT_EMAIL}.`],
+    },
+    {
       h: "What we keep",
       ul: [
         "Officials (president, secretary, treasurer): your phone number, used to sign in with a code sent by SMS.",
         "Members: the name your group enters, and only if the group adds them, a phone number and whether the member agreed to WhatsApp reminders. Members don’t need an account.",
         "Group records: contributions, turn order and payouts, attendance, fines, loans, collections for events, meeting notes, and the MoMo transaction references your treasurer types in.",
+        "Payments members report from their private link (amount, method and transaction reference), until the treasurer confirms or declines them.",
+        "Officials who turn on alerts: the push address your phone’s browser or the NkapBook app gives us, so we can send the alert. Turning alerts off deletes it.",
+        "If a group joined through another group’s invitation link: which group invited it, so we can give both the free month.",
         "A history of changes: who recorded or corrected what, and when. Records are never silently edited; a correction is added as a new entry.",
         "Subscription payments your group makes to NkapBook: amount, months, method and reference. Card payments are handled by Stripe; we never see card numbers.",
         "Security data: connection (IP) addresses and phone numbers used to limit sign-in attempts and protect private links. This is deleted after one day.",
@@ -83,6 +90,15 @@ const en: Policy = {
       ],
     },
     {
+      id: "delete",
+      h: "Delete your account or data",
+      ul: [
+        `Officials: write to ${SUPPORT_EMAIL} from any address, or message us on WhatsApp, with your phone number and group name and the words “delete my account”. We remove your phone number and sign-in within 30 days. Your group’s records stay with the group, under your name as written by the group, unless the president asks us to delete the whole group.`,
+        "Presidents: to delete a whole group and all its records, write to us the same way. We confirm with you before deleting and do it within 30 days.",
+        "Members: you don’t have an account. Ask your secretary or write to us to remove your phone number or your details.",
+      ],
+    },
+    {
       h: "For group officials",
       p: [
         "When you add members, you are sharing their names and, if you choose, their phone numbers with NkapBook. Please only add people who are in your group, and tell them NkapBook keeps the group’s records.",
@@ -112,11 +128,18 @@ const fr: Policy = {
   ],
   sections: [
     {
+      h: "Qui sommes-nous",
+      p: [`NkapBook est exploité par ${OPERATOR}, entreprise immatriculée à Bamenda, Cameroun (RCCM ${OPERATOR_RCCM}). Vous pouvez nous écrire à ${SUPPORT_EMAIL}.`],
+    },
+    {
       h: "Ce que nous conservons",
       ul: [
         "Responsables (président, secrétaire, trésorier) : votre numéro de téléphone, pour vous connecter avec un code reçu par SMS.",
         "Membres : le nom saisi par votre groupe et, seulement si le groupe l’ajoute, un numéro de téléphone et l’accord du membre pour les rappels WhatsApp. Les membres n’ont pas besoin de compte.",
         "Registres du groupe : cotisations, ordre de passage et versements, présences, amendes, prêts, collectes pour les événements, comptes rendus de réunion, et les références MoMo saisies par votre trésorier.",
+        "Les paiements que les membres signalent depuis leur lien privé (montant, moyen et référence de transaction), jusqu’à ce que le trésorier les confirme ou les refuse.",
+        "Responsables qui activent les alertes : l’adresse d’envoi que fournit le navigateur de votre téléphone ou l’application NkapBook, pour vous envoyer l’alerte. Désactiver les alertes la supprime.",
+        "Si un groupe s’est inscrit avec le lien d’invitation d’un autre groupe : quel groupe l’a invité, pour offrir le mois gratuit aux deux.",
         "Un historique des modifications : qui a enregistré ou corrigé quoi, et quand. Rien n’est modifié en silence : une correction est ajoutée comme nouvelle écriture.",
         "Les paiements d’abonnement de votre groupe à NkapBook : montant, durée, moyen et référence. Les paiements par carte sont traités par Stripe ; nous ne voyons jamais les numéros de carte.",
         "Données de sécurité : adresses de connexion (IP) et numéros utilisés pour limiter les tentatives de connexion et protéger les liens privés. Elles sont supprimées après un jour.",
@@ -175,6 +198,15 @@ const fr: Policy = {
         "Membres : pour voir votre relevé, ouvrez votre lien privé. Pour corriger une erreur, demandez au secrétaire de votre groupe. Pour retirer votre numéro ou arrêter les rappels WhatsApp, demandez à votre secrétaire ou écrivez-nous.",
         "Responsables : vous pouvez exporter les registres de votre groupe à tout moment depuis l’application.",
         `Toute personne peut nous demander ce que nous conservons à son sujet, ou nous demander de le corriger ou de le supprimer, en écrivant à ${SUPPORT_EMAIL}. Nous répondons sous 30 jours. Certains registres financiers peuvent devoir être gardés pour que les comptes du groupe restent justes ; dans ce cas, nous vous expliquerons pourquoi.`,
+      ],
+    },
+    {
+      id: "delete",
+      h: "Supprimer votre compte ou vos données",
+      ul: [
+        `Responsables : écrivez à ${SUPPORT_EMAIL} depuis n’importe quelle adresse, ou sur WhatsApp, avec votre numéro, le nom du groupe et les mots « supprimer mon compte ». Nous supprimons votre numéro et votre accès sous 30 jours. Les registres du groupe restent au groupe, sous votre nom tel que le groupe l’a saisi, sauf si le président demande de supprimer tout le groupe.`,
+        "Présidents : pour supprimer tout un groupe et tous ses registres, écrivez-nous de la même façon. Nous vous le confirmons avant de supprimer, sous 30 jours.",
+        "Membres : vous n’avez pas de compte. Demandez à votre secrétaire ou écrivez-nous pour retirer votre numéro ou vos informations.",
       ],
     },
     {

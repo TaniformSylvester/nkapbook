@@ -21,6 +21,7 @@ const en = {
     contact: "Contact",
     privacy: "Privacy",
     englishOnly: "This page is in English and French only.",
+    operator: "NkapBook is a service of {operator}, {place}.",
   },
   contact: {
     title: "Contact NkapBook",
@@ -30,6 +31,7 @@ const en = {
     waText: "Hello NkapBook, ",
     reply: "We usually reply within one working day.",
     members: "Members: for questions about your contributions, turn or balance, please ask your group’s secretary or treasurer first. NkapBook only keeps the records and can’t see or move your group’s money.",
+    operator: "NkapBook is run by {operator}, registered in {place} (RCCM {rccm}).",
   },
   home: {
     headline: "Your njangi records, clear for everybody.",
@@ -828,6 +830,8 @@ const en = {
     pausedShort: "New meetings are paused until the subscription is renewed.",
     prices: "1 month {m1} · 6 months {m6} · 12 months {m12}",
     payByCard: "Pay by card",
+    inApp: "Subscription payments are not made in this app. Your records stay safe whatever happens.",
+    details: "See subscription",
   },
   offlinePage: {
     title: "No network",

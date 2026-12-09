@@ -227,8 +227,9 @@ input[type="date"].input { font-size: 1rem; padding: 0 var(--s2); }
 .mm-extra { border-top: 1px dashed var(--line); padding-top: var(--s3); }
 
 /* Footer and long-form pages (privacy, contact) */
-.footer { display: flex; gap: var(--s2); justify-content: center; align-items: center; padding-top: var(--s4); padding-bottom: var(--s5); }
+.footer { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: center; align-items: center; padding-top: var(--s4); padding-bottom: var(--s5); }
 .footer a { color: inherit; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s2); }
+.footer-operator { flex-basis: 100%; text-align: center; }
 .prose h2 { font-size: 1.15rem; margin: var(--s4) 0 var(--s2); }
 .prose p, .prose li { line-height: 1.55; }
 .prose ul { padding-left: 20px; }

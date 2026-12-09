@@ -21,7 +21,7 @@ export default async function PrivacyPage() {
         {lang === "pcm" && <p className="note small">{t.footer.englishOnly}</p>}
         {P.intro.map((x) => <p key={x}>{x}</p>)}
         {P.sections.map((s) => (
-          <section key={s.h}>
+          <section key={s.h} id={s.id}>
             <h2>{s.h}</h2>
             {s.ul && <ul>{s.ul.map((x) => <li key={x}>{x}</li>)}</ul>}
             {s.p?.map((x) => <p key={x}>{x}</p>)}

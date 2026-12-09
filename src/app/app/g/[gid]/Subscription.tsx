@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlayAware } from "@/components/PlayAware";
 import { fill, type Dict, type Lang } from "@/i18n";
 import { fmtDate } from "@/lib/dates";
 import { formatFcfa } from "@/lib/money";
@@ -36,7 +37,9 @@ export function SubscriptionNotice({ group, t, lang }: { group: Group; t: Dict; 
           {s.kind === "grace" ? fill(S.graceUntil, { date: fmtDate(lang, s.lockOn) }) : s.kind === "locked" ? null : S.safe}
         </span>
       </p>
-      <Link className="btn btn-ghost btn-block" href={`/app/g/${group.id}/settings#subscription`}>{S.renew}</Link>
+      <Link className="btn btn-ghost btn-block" href={`/app/g/${group.id}/settings#subscription`}>
+        <PlayAware web={S.renew} play={S.details} pending={S.details} />
+      </Link>
     </div>
   );
 }
@@ -57,41 +60,46 @@ export function SubscriptionSection({ group, payments, t, lang }: { group: Group
       <p style={{ margin: 0 }}><strong>{statusText(s, S, lang)}</strong></p>
       {s.kind === "grace" && <p className="small" style={{ margin: 0 }}>{fill(S.graceUntil, { date: fmtDate(lang, s.lockOn) })}</p>}
       {s.kind !== "pilot" && s.kind !== "free" && (
-        <>
-          <p className="small muted" style={{ margin: 0 }}>{fill(S.prices, { m1: f(cfg.prices[1]), m6: f(cfg.prices[6]), m12: f(cfg.prices[12]) })}</p>
-          {hasWay ? (
+        <PlayAware
+          play={<p className="small muted" style={{ margin: 0 }}>{S.inApp}</p>}
+          web={
             <>
-              <h3 style={{ margin: 0 }}>{S.howTo}</h3>
-              {(cfg.mtn || cfg.orange) && (
-                <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
-                  <li>
-                    {S.step1}
-                    <ul style={{ paddingLeft: 16 }}>
-                      {cfg.mtn && <li>{fill(S.mtn, { number: cfg.mtn })}</li>}
-                      {cfg.orange && <li>{fill(S.orange, { number: cfg.orange })}</li>}
-                      {cfg.payee && <li>{fill(S.payee, { name: cfg.payee })}</li>}
-                    </ul>
-                  </li>
-                  <li>{fill(S.step2, { ref })}</li>
-                  <li>{S.step3}</li>
-                </ol>
-              )}
-              {cfg.whatsapp && (cfg.mtn || cfg.orange) && (
-                <a className="btn btn-ghost btn-block" target="_blank" rel="noopener"
-                  href={waLink(cfg.whatsapp, fill(S.waText, { group: group.name, ref, amount: f(cfg.price), months: 1 }))}>
-                  {S.tellUs}
-                </a>
-              )}
-              {cfg.stripeLink && (
-                <a className="btn btn-ghost btn-block" target="_blank" rel="noopener" href={stripeLinkFor(cfg.stripeLink, group.id)}>
-                  {S.payByCard}
-                </a>
+              <p className="small muted" style={{ margin: 0 }}>{fill(S.prices, { m1: f(cfg.prices[1]), m6: f(cfg.prices[6]), m12: f(cfg.prices[12]) })}</p>
+              {hasWay ? (
+                <>
+                  <h3 style={{ margin: 0 }}>{S.howTo}</h3>
+                  {(cfg.mtn || cfg.orange) && (
+                    <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
+                      <li>
+                        {S.step1}
+                        <ul style={{ paddingLeft: 16 }}>
+                          {cfg.mtn && <li>{fill(S.mtn, { number: cfg.mtn })}</li>}
+                          {cfg.orange && <li>{fill(S.orange, { number: cfg.orange })}</li>}
+                          {cfg.payee && <li>{fill(S.payee, { name: cfg.payee })}</li>}
+                        </ul>
+                      </li>
+                      <li>{fill(S.step2, { ref })}</li>
+                      <li>{S.step3}</li>
+                    </ol>
+                  )}
+                  {cfg.whatsapp && (cfg.mtn || cfg.orange) && (
+                    <a className="btn btn-ghost btn-block" target="_blank" rel="noopener"
+                      href={waLink(cfg.whatsapp, fill(S.waText, { group: group.name, ref, amount: f(cfg.price), months: 1 }))}>
+                      {S.tellUs}
+                    </a>
+                  )}
+                  {cfg.stripeLink && (
+                    <a className="btn btn-ghost btn-block" target="_blank" rel="noopener" href={stripeLinkFor(cfg.stripeLink, group.id)}>
+                      {S.payByCard}
+                    </a>
+                  )}
+                </>
+              ) : (
+                <p className="small muted">{S.notConfigured}</p>
               )}
             </>
-          ) : (
-            <p className="small muted">{S.notConfigured}</p>
-          )}
-        </>
+          }
+        />
       )}
       {payments.length > 0 && (
         <details>
