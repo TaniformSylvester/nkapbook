@@ -20,6 +20,7 @@ const en = {
   footer: {
     contact: "Contact",
     privacy: "Privacy",
+    terms: "Terms",
     englishOnly: "This page is in English and French only.",
     operator: "NkapBook is a service of {operator}, {place}.",
   },
@@ -148,6 +149,9 @@ const en = {
     create: "Create group",
     save: "Save changes",
     saved: "Saved.",
+    accept: "By creating a group, you accept the {terms} and the {privacy}.",
+    termsLink: "terms of service",
+    privacyLink: "privacy policy",
   },
   group: {
     perHand: "{amount} per hand",

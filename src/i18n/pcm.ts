@@ -733,6 +733,7 @@ const pcm: Dict = {
   footer: {
     contact: "Contact",
     privacy: "Privacy",
+    terms: "Terms",
     englishOnly: "This page dey only for English and French.",
     operator: "NkapBook na service from {operator}, {place}.",
   },
@@ -861,6 +862,9 @@ const pcm: Dict = {
     create: "Create group",
     save: "Save am",
     saved: "E don save.",
+    accept: "When you create group, you don agree with the {terms} and the {privacy}.",
+    termsLink: "terms of service",
+    privacyLink: "privacy policy",
   },
   group: {
     perHand: "{amount} for one hand",

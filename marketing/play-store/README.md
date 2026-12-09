@@ -103,6 +103,7 @@ Chaque nouveau groupe a 2 mois gratuits.
 - **App category:** Finance. **Tags:** savings, budgeting / personal finance.
 - **Contact details:** email `support@nkapbook.com`, website `https://nkapbook.com`.
 - **Privacy policy URL:** `https://nkapbook.com/privacy`
+- **Terms of Service URL** (asked for traders, on the App content page): `https://nkapbook.com/terms`
 - **App access:** "All or some functionality is restricted". Sign-in uses an SMS code to a real phone number, so give Google a way in: either a test number with a fixed code (Supabase → Authentication → Phone → test numbers) in a **demo group only**, with instructions "Enter phone 6xx xxx xxx, code 123456". Remove it again after review if you like.
 - **Ads:** No ads.
 - **Content rating questionnaire:** Category "Utility, productivity, communication or other". Answer **No** to violence, sexuality, language, drugs, gambling. Users can interact? **No** (no chat between users). Shares location? **No**. Digital purchases? **No**. Expected rating: Everyone / PEGI 3.
