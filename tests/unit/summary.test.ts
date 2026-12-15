@@ -83,3 +83,14 @@ describe("meeting summary with sign-off", () => {
     expect(composeSummary("en", input, "none")).not.toContain("Approved by");
   });
 });
+
+describe("open group events in the meeting summary", () => {
+  const events = [{ title: "End-of-year party", date: "2026-12-27", place: "Mama Rose hall", due: 10000, paid: 5000, owers: [{ name: "Ben", amount: 5000 }, { name: "Anne", amount: 0 }] }];
+  it("shows what's coming and who still has to pay for it", () => {
+    const t = composeSummary("en", { ...input, events }, "amounts");
+    expect(t).toContain("Coming up: End-of-year party, Mama Rose hall (Sunday 27 December)");
+    expect(t).toContain("End-of-year party: 5,000 FCFA of 10,000 FCFA collected");
+    expect(t).toContain("Still to pay for End-of-year party:\n- Ben: 5,000 FCFA");
+    expect(composeSummary("en", { ...input, events }, "none")).not.toContain("Ben");
+  });
+});

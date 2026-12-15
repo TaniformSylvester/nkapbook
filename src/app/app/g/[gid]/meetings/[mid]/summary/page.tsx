@@ -34,10 +34,24 @@ export default async function SummaryPage({ params, searchParams }: {
     next = { date: slot.planned_date as string, name: (who?.name as string | undefined) ?? null };
   }
 
+  const { data: openEvents } = await sb.from("social_events").select("id, title, event_date, place")
+    .eq("group_id", gid).is("closed_at", null).order("created_at").limit(5);
+  const { data: evBal } = (openEvents ?? []).length > 0
+    ? await sb.from("event_balances").select("event_id, member_name, due, paid").in("event_id", (openEvents ?? []).map((e) => e.id as string))
+    : { data: [] as { event_id: string; member_name: string; due: number; paid: number }[] };
+  const events = (openEvents ?? []).map((e) => {
+    const b = (evBal ?? []).filter((x) => x.event_id === e.id);
+    return {
+      title: e.title as string, date: (e.event_date as string | null) ?? null, place: (e.place as string | null) ?? null,
+      due: b.reduce((a, x) => a + Number(x.due), 0), paid: b.reduce((a, x) => a + Number(x.paid), 0),
+      owers: b.map((x) => ({ name: x.member_name as string, amount: Number(x.due) - Number(x.paid) })),
+    };
+  // Past events with nothing left to pay don't need a line in the meeting message.
+  }).filter((e) => (e.date && e.date >= s.meeting.date) || e.owers.some((o) => o.amount > 0));
   const approved = (await loadApprovals(sb, mid)).filter((a) => !a.changed_after).map((a) => a.name);
   const owing: OwingMode = OWING_MODES.includes(sp.o as OwingMode) ? (sp.o as OwingMode) : "names";
   const msgLang = isLang(sp.l) ? sp.l : group.language;
-  const text = composeSummary(msgLang, { group: group.name, currency: group.currency, snapshot: s, fund: Number(acc?.fund_balance ?? 0), next, approvedBy: approved }, owing);
+  const text = composeSummary(msgLang, { group: group.name, currency: group.currency, snapshot: s, fund: Number(acc?.fund_balance ?? 0), next, approvedBy: approved, events }, owing);
   const S = t.summary;
   const href = (o: OwingMode, l: string) => `/app/g/${gid}/meetings/${mid}/summary?o=${o}&l=${l}`;
 
