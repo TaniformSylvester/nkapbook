@@ -552,6 +552,7 @@ const en = {
     paid: "Paid",
     handOver: "Record money handed over to {name}",
     handedOver: "Handed over {amount}",
+    handedTo: "Handed to {name}",
     when: "Date of the event",
     place: "Place",
     placePlaceholder: "e.g. Mama Rose hall",

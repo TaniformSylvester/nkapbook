@@ -552,6 +552,7 @@ const fr: Dict = {
     paid: "Payé",
     handOver: "Enregistrer l’argent remis à {name}",
     handedOver: "Remis {amount}",
+    handedTo: "Remis à {name}",
     when: "Date de l’événement",
     place: "Lieu",
     placePlaceholder: "ex. Salle Mama Rose",
