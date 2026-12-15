@@ -92,11 +92,16 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
             <div style={{ textAlign: "right" }}><span className="small muted">{E.expected}</span><div className="num">{f(n("due"))}</div></div>
           </div>
           <div className="mm-totals" style={{ marginTop: "var(--s2)" }}>
-            <div><span className="small muted">{E.spent}</span><div className="num">{f(n("spent") + n("handed_over"))}</div></div>
+            <div><span className="small muted">{E.spent}</span><div className="num">{f(n("spent"))}</div></div>
+            {n("handed_over") > 0 && (
+              <div style={{ textAlign: "right" }}><span className="small muted">{fill(E.handedTo, { name: forName ?? "" })}</span><div className="num">{f(n("handed_over"))}</div></div>
+            )}
+          </div>
+          <div className="mm-totals" style={{ marginTop: "var(--s2)", borderTop: "1px solid rgba(255,255,255,.2)", paddingTop: "var(--s2)" }}>
             {left < 0 ? (
-              <div style={{ textAlign: "right", color: "var(--danger)" }}><span className="small">{E.overspent}</span><div className="num">{f(-left)}</div></div>
+              <div style={{ color: "#ff8a80" }}><span className="small">{E.overspent}</span><div className="num mm-big">{f(-left)}</div></div>
             ) : (
-              <div style={{ textAlign: "right" }}><span className="small muted">{E.balance}</span><div className="num">{f(Math.max(0, n("balance")))}</div></div>
+              <div><span className="small muted">{E.balance}</span><div className="num mm-big">{f(Math.max(0, n("balance")))}</div></div>
             )}
           </div>
         </div>

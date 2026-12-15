@@ -1265,6 +1265,7 @@ const pcm: Dict = {
     paid: "E don pay",
     handOver: "Write say we don give the money to {name}",
     handedOver: "We don give {amount}",
+    handedTo: "We give {name}",
     when: "Day for the event",
     place: "Place",
     placePlaceholder: "Like Mama Rose hall",
