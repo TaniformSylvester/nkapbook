@@ -15,6 +15,8 @@ export type SummaryInput = {
   fund?: number | null; // savings fund balance
   next?: { date: string; name: string | null } | null;
   approvedBy?: string[]; // officials who signed off the records
+  /** Group events still open: what's coming, and who still has to pay for it. */
+  events?: { title: string; date: string | null; place: string | null; due: number; paid: number; owers: { name: string; amount: number }[] }[];
 };
 
 export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): string {
@@ -51,6 +53,18 @@ export function composeSummary(lang: Lang, d: SummaryInput, owing: OwingMode): s
     if (owers.length === 0) lines.push(m.allPaid);
     else {
       lines.push(m.owingTitle);
+      for (const o of owers) lines.push(owing === "amounts" ? `- ${o.name}: ${f(o.amount)}` : `- ${o.name}`);
+    }
+  }
+  for (const e of d.events ?? []) {
+    lines.push("");
+    const when = e.date ? fmtDate(lang, e.date, { weekday: "long", day: "numeric", month: "long" }) : null;
+    const title = e.place ? `${e.title}, ${e.place}` : e.title;
+    lines.push(when ? fill(m.event, { title, date: when }) : fill(m.eventNoDate, { title }));
+    if (e.due > 0) lines.push(fill(m.eventMoney, { title: e.title, paid: f(e.paid), due: f(e.due) }));
+    const owers = e.owers.filter((o) => o.amount > 0).sort((a, b) => a.name.localeCompare(b.name));
+    if (owing !== "none" && owers.length > 0) {
+      lines.push(fill(m.eventOwing, { title: e.title }));
       for (const o of owers) lines.push(owing === "amounts" ? `- ${o.name}: ${f(o.amount)}` : `- ${o.name}`);
     }
   }
