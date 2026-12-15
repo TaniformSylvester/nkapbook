@@ -16,7 +16,7 @@ import {
 } from "../../actions";
 import { ExpenseForm } from "./ExpenseForm";
 
-type Entry = { id: string; amount: number; note: string | null; receipt_path: string | null; reverses_entry_id: string | null; recorded_at: string };
+type Entry = { id: string; kind: string; amount: number; note: string | null; receipt_path: string | null; reverses_entry_id: string | null; recorded_at: string };
 
 export default async function EventPage({ params }: { params: Promise<{ gid: string; eid: string }> }) {
   const { gid, eid } = await params;
@@ -27,7 +27,7 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
   const [{ data: rows }, { data: sum }, { data: entries }, { data: gifts }, { data: att }, { data: members }, { data: rules }, { data: forMember }] = await Promise.all([
     sb.from("event_balances").select("member_id, member_name, due, paid").eq("event_id", eid).order("member_name"),
     sb.from("event_summary").select("due, collected, handed_over, spent, moved_to_fund, balance").eq("event_id", eid).maybeSingle(),
-    sb.from("ledger_entries").select("id, amount, note, receipt_path, reverses_entry_id, recorded_at").eq("event_id", eid).eq("kind", "event_expense").order("recorded_at"),
+    sb.from("ledger_entries").select("id, kind, amount, note, receipt_path, reverses_entry_id, recorded_at").eq("event_id", eid).in("kind", ["event_expense", "event_payout"]).order("recorded_at"),
     sb.from("event_gifts").select("id, member_id, description").eq("event_id", eid).is("removed_at", null).order("created_at"),
     sb.from("event_attendance").select("member_id, status").eq("event_id", eid),
     sb.from("members").select("id, name").eq("group_id", gid).eq("status", "active").order("name"),
@@ -47,7 +47,9 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
   // Spending lines still standing: not a correction, not corrected, not the move to the savings fund.
   const all = (entries ?? []) as Entry[];
   const reversed = new Set(all.filter((e) => e.reverses_entry_id).map((e) => e.reverses_entry_id));
-  const lines = all.filter((e) => !e.reverses_entry_id && !reversed.has(e.id) && e.id !== ev.transfer_entry_id);
+  const standing = all.filter((e) => !e.reverses_entry_id && !reversed.has(e.id));
+  const lines = standing.filter((e) => e.kind === "event_expense" && e.id !== ev.transfer_entry_id);
+  const handovers = standing.filter((e) => e.kind === "event_payout");
   const paths = lines.map((l) => l.receipt_path).filter((p): p is string => Boolean(p));
   const signed = new Map<string, string>();
   if (paths.length > 0) {
@@ -129,14 +131,30 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
 
         {forName && (
           <section className="mm-collector stack">
-            {n("handed_over") > 0 && <p>✓ {fill(E.handedOver, { amount: f(n("handed_over")) })}</p>}
-            <ActionForm action={eventPayout.bind(null, gid, eid)} errors={t.errors} submit={fill(E.handOver, { name: forName })} okText={t.money.saved}>
+            {handovers.map((h) => (
+              <div key={h.id}>
+                <p style={{ margin: 0 }}>✓ {fill(E.handedOver, { amount: f(Number(h.amount)) })} · {fmtDate(lang, h.recorded_at, { day: "numeric", month: "short" })}</p>
+                {!closed && (
+                  <details>
+                    <summary className="btn-link small">{E.remove}</summary>
+                    <ActionForm action={removeEventExpense.bind(null, gid, eid, h.id)} errors={t.errors} submit={E.remove}>
+                      <OpId />
+                      <div className="field">
+                        <label htmlFor={`why-${h.id}`}>{E.removeReason}</label>
+                        <input id={`why-${h.id}`} name="reason" className="input" required minLength={3} maxLength={500} />
+                      </div>
+                    </ActionForm>
+                  </details>
+                )}
+              </div>
+            ))}
+            {!closed && <ActionForm action={eventPayout.bind(null, gid, eid)} errors={t.errors} submit={fill(E.handOver, { name: forName })} okText={t.money.saved}>
               <OpId />
               <div className="grid2">
                 <AmountField label={fill(t.money.amount, { cur })} defaultValue={Math.max(0, left) || undefined} />
                 <MethodSelect t={t} />
               </div>
-            </ActionForm>
+            </ActionForm>}
           </section>
         )}
 
