@@ -25,6 +25,7 @@ export function ExpenseForm({ t, gid, eid, cur, action }: {
   const form = useRef<HTMLFormElement>(null);
   const [photoError, setPhotoError] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [chosen, setChosen] = useState<{ name: string; url: string } | null>(null);
   const [opId, setOpId] = useState(() => crypto.randomUUID());
   const [state, run, pending] = useActionState<ActionResult, FormData>(async (prev, fd) => {
     setPhotoError(false);
@@ -48,6 +49,7 @@ export function ExpenseForm({ t, gid, eid, cur, action }: {
     const r = await action(prev, fd);
     if (r?.ok) {
       form.current?.reset();
+      setChosen(null);
       setOpId(crypto.randomUUID());
     }
     return r;
@@ -76,7 +78,19 @@ export function ExpenseForm({ t, gid, eid, cur, action }: {
       </div>
       <div className="field">
         <label htmlFor="exp-photo">{E.receipt}</label>
-        <input id="exp-photo" name="photo" type="file" accept="image/*" className="input" />
+        <input id="exp-photo" name="photo" type="file" accept="image/*" className="input"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (chosen) URL.revokeObjectURL(chosen.url);
+            setChosen(file ? { name: file.name, url: URL.createObjectURL(file) } : null);
+          }} />
+        {chosen && (
+          <p className="note small" style={{ display: "flex", gap: "var(--s2)", alignItems: "center", margin: 0 }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={chosen.url} alt="" width={48} height={48} style={{ objectFit: "cover", borderRadius: 6 }} />
+            {E.photoChosen.replace("{name}", chosen.name)}
+          </p>
+        )}
       </div>
       <button className="btn btn-block" disabled={pending}>{uploading ? E.uploading : E.addSpending}</button>
     </form>

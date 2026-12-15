@@ -93,7 +93,11 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
           </div>
           <div className="mm-totals" style={{ marginTop: "var(--s2)" }}>
             <div><span className="small muted">{E.spent}</span><div className="num">{f(n("spent") + n("handed_over"))}</div></div>
-            <div style={{ textAlign: "right" }}><span className="small muted">{E.balance}</span><div className="num">{f(Math.max(0, n("balance")))}</div></div>
+            {left < 0 ? (
+              <div style={{ textAlign: "right", color: "var(--danger)" }}><span className="small">{E.overspent}</span><div className="num">{f(-left)}</div></div>
+            ) : (
+              <div style={{ textAlign: "right" }}><span className="small muted">{E.balance}</span><div className="num">{f(Math.max(0, n("balance")))}</div></div>
+            )}
           </div>
         </div>
 

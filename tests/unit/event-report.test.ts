@@ -38,4 +38,12 @@ describe("event message for WhatsApp", () => {
     expect(t).toContain("Reste : 10");
     expect(t).toContain("Il est gardé pour le prochain événement.");
   });
+
+  it("while open: spending so far, and money handed over, with an honest balance", () => {
+    const t = composeEventMessage("en", { ...base, collected: 4000, due: 4000, handedOver: 4000, handedTo: "Divine", spent: 500, lines: [{ label: "Drinks", amount: 500 }], owers: [] });
+    expect(t).toContain("Handed to Divine: 4,000 FCFA");
+    expect(t).toContain("Spent so far:\n- Drinks: 500 FCFA\nTotal spent: 500 FCFA");
+    expect(t).toContain("Spent more than collected: 500 FCFA");
+    expect(t).not.toContain("Balance left");
+  });
 });
