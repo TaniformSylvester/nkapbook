@@ -274,7 +274,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
                             <span className="num">{fcfa(l.amount)}</span>
                           </li>
                         ))}
-                        <li className="row"><span className="row-main row-title">{t.events.balance}</span><span className="num">{fcfa(Math.max(0, left))}</span></li>
+                        <li className="row"><span className="row-main row-title">{left < 0 ? t.events.overspent : t.events.balance}</span><span className="num">{fcfa(Math.abs(left))}</span></li>
                       </ul>
                       {left > 0 && <p className="small muted">{r.moved_to_fund > 0 ? fill(t.events.wentToFund, { amount: fcfa(r.moved_to_fund) }) : t.events.carried}</p>}
                       {r.gifts.length > 0 && (
