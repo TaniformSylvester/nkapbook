@@ -559,6 +559,8 @@ const fr: Dict = {
       makeLead: "NkapBook prépare le budget, la liste des achats et les tâches de cet événement à partir du nombre d’invités. Vous pouvez tout modifier ensuite.",
       guests: "Nombre d’invités",
       guestsHint: "Membres et visiteurs attendus",
+      guestsNew: "Nombre d’invités",
+      guestsNewHint: "Remplissez-le et NkapBook prépare un plan : budget, liste d’achats et tâches. Laissez vide si vous collectez seulement l’argent.",
       open: "Ouvrir le plan",
       forGuests: "Pour {n} invités",
       summary: "Budget {total} · {bought} sur {items} articles faits · {done} sur {tasks} tâches faites",

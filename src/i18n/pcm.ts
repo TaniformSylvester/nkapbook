@@ -1272,6 +1272,8 @@ const pcm: Dict = {
       makeLead: "NkapBook go prepare the budget, the list of things to buy and the work for this event, from how many people go come. You fit change everything after.",
       guests: "How many people go come",
       guestsHint: "Members and visitors weh you expect",
+      guestsNew: "How many guests",
+      guestsNewHint: "Put am and NkapBook go make plan: budget, list of things to buy and work to do. Leave am empty if na only money una di collect.",
       open: "Open the plan",
       forGuests: "For {n} people",
       summary: "Budget {total} · {bought} for {items} things don finish · {done} for {tasks} work don finish",

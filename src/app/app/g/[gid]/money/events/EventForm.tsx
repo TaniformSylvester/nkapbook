@@ -41,6 +41,17 @@ export function EventForm({ t, cur, members, action }: {
         </div>
       </div>
       <div className="field">
+        <label htmlFor="guests">{E.plan.guestsNew}</label>
+        <span className="hint" id="guests-hint">{E.plan.guestsNewHint}</span>
+        <input id="guests" name="guests" className="input num" inputMode="numeric" aria-describedby="guests-hint"
+          onChange={(e) => {
+            // with a plan, each member's share comes from the budget ("Ask each member"), so don't charge the default now
+            const planned = e.target.value.trim() !== "";
+            if (planned && amount === "2000") setAmount("0");
+            if (!planned && amount === "0") setAmount("2000");
+          }} />
+      </div>
+      <div className="field">
         <label htmlFor="note">{E.note}</label>
         <textarea id="note" name="note" className="input" rows={2} maxLength={500} placeholder={E.notePlaceholder} />
       </div>

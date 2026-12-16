@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { errorKey, type ActionResult } from "@/lib/actions";
+import { createPlan, parseGuests } from "@/lib/event-plan";
 import { buildPlan, isEventKind, ITEMS } from "@/lib/event-templates";
 import { parseAmount } from "@/lib/forms";
 import { isLang } from "@/i18n";
@@ -18,10 +19,6 @@ const parseQty = (v: string) => {
 };
 /** A price may be 0 or empty (not known yet). */
 const parsePrice = (v: string) => (/^[0\s]*$/.test(v) ? 0 : parseAmount(v));
-const parseGuests = (v: string) => {
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 1 && n <= 10000 ? n : null;
-};
 
 async function ctx(gid: string, eid: string) {
   if (!UUID.test(gid) || !UUID.test(eid)) throw new Error("invalid");
@@ -39,25 +36,8 @@ export async function makePlan(gid: string, eid: string, _p: ActionResult, f: Fo
   const guests = parseGuests(str(f, "guests"));
   if (!guests) return { error: "invalid" };
   const { sb } = await ctx(gid, eid);
-  const [{ data: ev }, { data: g }, { data: prices }, { count }] = await Promise.all([
-    sb.from("social_events").select("kind, event_date").eq("id", eid).eq("group_id", gid).maybeSingle(),
-    sb.from("groups").select("language").eq("id", gid).maybeSingle(),
-    sb.from("group_prices").select("item_key, unit_price").eq("group_id", gid),
-    sb.from("event_plan_items").select("id", { count: "exact", head: true }).eq("event_id", eid).is("removed_at", null),
-  ]);
-  if (!ev) return { error: "notAllowed" };
-  if (!count) {
-    const kind = isEventKind(ev.kind) ? ev.kind : "other";
-    const lang = isLang(g?.language) ? g.language : "en";
-    const priceOf = Object.fromEntries((prices ?? []).map((p) => [p.item_key as string, Number(p.unit_price)]));
-    const plan = buildPlan(kind, guests, lang, priceOf, (ev.event_date as string | null) ?? null);
-    const { error: e1 } = await sb.from("social_events").update({ guests }).eq("id", eid);
-    if (e1) return { error: errorKey(e1) };
-    const { error: e2 } = await sb.from("event_plan_items").insert(plan.items.map((i) => ({ ...i, group_id: gid, event_id: eid })));
-    if (e2) return { error: errorKey(e2) };
-    const { error: e3 } = await sb.from("event_tasks").insert(plan.tasks.map((x) => ({ ...x, group_id: gid, event_id: eid })));
-    if (e3) return { error: errorKey(e3) };
-  }
+  const err = await createPlan(sb, gid, eid, guests);
+  if (err) return err;
   revalidatePath(`/app/g/${gid}/money/events/${eid}`);
   redirect(planPath(gid, eid));
 }

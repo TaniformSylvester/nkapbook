@@ -559,6 +559,8 @@ const en = {
       makeLead: "NkapBook prepares the budget, the shopping list and the jobs for this event, from the number of guests. You can change everything afterwards.",
       guests: "Number of guests",
       guestsHint: "Members and visitors you expect",
+      guestsNew: "Number of guests",
+      guestsNewHint: "Fill this in and NkapBook makes a plan: budget, shopping list and jobs. Leave empty if you only collect money.",
       open: "Open the plan",
       forGuests: "For {n} guests",
       summary: "Budget {total} · {bought} of {items} items done · {done} of {tasks} jobs done",
