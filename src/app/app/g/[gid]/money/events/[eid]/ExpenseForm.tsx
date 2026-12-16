@@ -34,9 +34,11 @@ async function shrink(file: File): Promise<Blob> {
   }
 }
 
-export function ExpenseForm({ t, gid, eid, cur, action }: {
+export function ExpenseForm({ t, gid, eid, cur, action, prefix = "exp", defaultLabel, defaultAmount, planItemId, submit }: {
   t: Pick<Dict, "events" | "errors" | "money" | "methods">; gid: string; eid: string; cur: string;
   action: (p: ActionResult, f: FormData) => Promise<ActionResult>;
+  /** for several forms on one page (one per planned item) */
+  prefix?: string; defaultLabel?: string; defaultAmount?: number; planItemId?: string; submit?: string;
 }) {
   const E = t.events;
   const form = useRef<HTMLFormElement>(null);
@@ -91,25 +93,26 @@ export function ExpenseForm({ t, gid, eid, cur, action }: {
       {state?.error && <p className="error" role="alert">{t.errors[state.error]}</p>}
       {photoError && <p className="error" role="alert">{E.photoFailed}</p>}
       <input type="hidden" name="op_id" value={opId} />
+      {planItemId && <input type="hidden" name="plan_item_id" value={planItemId} />}
       <div className="field">
-        <label htmlFor="exp-label">{E.spentOn}</label>
-        <input id="exp-label" name="label" className="input" required maxLength={120} placeholder={E.spentOnPlaceholder} />
+        <label htmlFor={`${prefix}-label`}>{E.spentOn}</label>
+        <input id={`${prefix}-label`} name="label" className="input" required maxLength={120} placeholder={E.spentOnPlaceholder} defaultValue={defaultLabel} />
       </div>
       <div className="grid2">
         <div className="field">
-          <label htmlFor="exp-amount">{t.money.amount.replace("{cur}", cur)}</label>
-          <input id="exp-amount" name="amount" className="input num" inputMode="numeric" required autoComplete="off" />
+          <label htmlFor={`${prefix}-amount`}>{t.money.amount.replace("{cur}", cur)}</label>
+          <input id={`${prefix}-amount`} name="amount" className="input num" inputMode="numeric" required autoComplete="off" defaultValue={defaultAmount || undefined} />
         </div>
         <div className="field">
-          <label htmlFor="exp-method">{t.money.method}</label>
-          <select id="exp-method" name="method" className="input" defaultValue="cash">
+          <label htmlFor={`${prefix}-method`}>{t.money.method}</label>
+          <select id={`${prefix}-method`} name="method" className="input" defaultValue="cash">
             {METHODS.map((m) => <option key={m} value={m}>{t.methods[m]}</option>)}
           </select>
         </div>
       </div>
       <div className="field">
-        <label htmlFor="exp-photo">{E.receipt}</label>
-        <input ref={fileInput} id="exp-photo" name="photo" type="file" accept="image/*" className="input"
+        <label htmlFor={`${prefix}-photo`}>{E.receipt}</label>
+        <input ref={fileInput} id={`${prefix}-photo`} name="photo" type="file" accept="image/*" className="input"
           onChange={(e) => {
             const file = e.target.files?.[0];
             picked.current = Boolean(file);
@@ -131,7 +134,7 @@ export function ExpenseForm({ t, gid, eid, cur, action }: {
           </p>
         )}
       </div>
-      <button className="btn btn-block" disabled={pending}>{uploading ? E.uploading : E.addSpending}</button>
+      <button className="btn btn-block" disabled={pending}>{uploading ? E.uploading : submit ?? E.addSpending}</button>
     </form>
   );
 }

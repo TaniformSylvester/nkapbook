@@ -5,7 +5,9 @@ import { AppHeader } from "@/components/AppHeader";
 import { AmountField, MemberSelect, MethodSelect, OpId } from "@/components/Fields";
 import { fill } from "@/i18n";
 import { fmtDate } from "@/lib/dates";
+import Link from "next/link";
 import { composeEventMessage } from "@/lib/event-report";
+import { TEMPLATES, isEventKind, planBudget } from "@/lib/event-templates";
 import { getGroupContext } from "@/lib/group";
 import { currencyLabel, formatMoney } from "@/lib/money";
 import { ATTENDANCE, type Attendance } from "@/lib/offline/types";
@@ -15,6 +17,7 @@ import {
   removeEventExpense, removeEventGift, reopenEvent, setEventAttendance,
 } from "../../actions";
 import { ExpenseForm } from "./ExpenseForm";
+import { makePlan } from "./plan/actions";
 
 type Entry = { id: string; kind: string; amount: number; note: string | null; receipt_path: string | null; reverses_entry_id: string | null; recorded_at: string };
 
@@ -24,7 +27,7 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
   if (!/^[0-9a-f-]{36}$/i.test(eid)) notFound();
   const { data: ev } = await sb.from("social_events").select("*").eq("id", eid).eq("group_id", gid).maybeSingle();
   if (!ev) notFound();
-  const [{ data: rows }, { data: sum }, { data: entries }, { data: gifts }, { data: att }, { data: members }, { data: rules }, { data: forMember }] = await Promise.all([
+  const [{ data: rows }, { data: sum }, { data: entries }, { data: gifts }, { data: att }, { data: members }, { data: rules }, { data: forMember }, { data: planItems }, { data: planTasks }] = await Promise.all([
     sb.from("event_balances").select("member_id, member_name, due, paid").eq("event_id", eid).order("member_name"),
     sb.from("event_summary").select("due, collected, handed_over, spent, moved_to_fund, balance").eq("event_id", eid).maybeSingle(),
     sb.from("ledger_entries").select("id, kind, amount, note, receipt_path, reverses_entry_id, recorded_at").eq("event_id", eid).in("kind", ["event_expense", "event_payout"]).order("recorded_at"),
@@ -33,6 +36,8 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
     sb.from("members").select("id, name").eq("group_id", gid).eq("status", "active").order("name"),
     sb.from("fine_rules").select("amount").eq("group_id", gid).eq("type", "absence").eq("active", true),
     ev.for_member_id ? sb.from("members").select("name").eq("id", ev.for_member_id).maybeSingle() : Promise.resolve({ data: null }),
+    sb.from("event_plan_items").select("quantity, unit_price, mode, spent_entry_id, gift_id").eq("event_id", eid).is("removed_at", null),
+    sb.from("event_tasks").select("done_at").eq("event_id", eid).is("removed_at", null),
   ]);
   const f = (n: number) => formatMoney(n, lang, group.currency);
   const day = (d: string) => fmtDate(lang, d, { weekday: "short", day: "numeric", month: "long" });
@@ -62,6 +67,13 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
   const nextStatus = (a: Attendance | undefined): Attendance => (a ? ATTENDANCE[(ATTENDANCE.indexOf(a) + 1) % ATTENDANCE.length]! : "present");
   const giftList = (gifts ?? []).map((g) => ({ id: g.id as string, name: nameOf.get(g.member_id as string) ?? "?", description: g.description as string }));
 
+  const hasPlan = (planItems ?? []).length > 0 || (planTasks ?? []).length > 0;
+  const payers = (members ?? []).filter((m) => m.id !== ev.for_member_id).length;
+  const { total: planTotal, perMember: planPer } = planBudget((planItems ?? []).map((i) => ({
+    quantity: Number(i.quantity), unit_price: Number(i.unit_price), mode: i.mode as "buy" | "handover", brought: Boolean(i.gift_id),
+  })), Number(ev.margin_pct ?? 10), payers, group.currency);
+  const itemsDone = (planItems ?? []).filter((i) => (i.spent_entry_id && !reversed.has(i.spent_entry_id as string)) || i.gift_id).length;
+  const tasksDone = (planTasks ?? []).filter((x) => x.done_at).length;
   const message = composeEventMessage(group.language, {
     group: group.name, currency: group.currency, title: ev.title as string,
     eventDate: ev.event_date as string | null, place: ev.place as string | null, note: ev.note as string | null,
@@ -71,6 +83,8 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
     lines: lines.map((l) => ({ label: l.note ?? "", amount: Number(l.amount) })),
     gifts: giftList,
     owers: (rows ?? []).map((r) => ({ name: r.member_name as string, amount: Number(r.due) - Number(r.paid) })),
+    budget: hasPlan ? planTotal : undefined,
+    perMember: hasPlan ? planPer : undefined,
   });
   const left = n("collected") - n("handed_over") - n("spent");
   const sub = [E.kinds[ev.kind as keyof typeof E.kinds], forName, closed ? E.closed : null].filter(Boolean).join(" · ");
@@ -86,6 +100,30 @@ export default async function EventPage({ params }: { params: Promise<{ gid: str
             )}
             {ev.note && <p className="small" style={{ margin: 0 }}>{ev.note as string}</p>}
           </div>
+        )}
+
+        {hasPlan ? (
+          <Link href={`/app/g/${gid}/money/events/${eid}/plan`} className="card stack" style={{ gap: "var(--s1)", textDecoration: "none", color: "inherit" }}>
+            <strong>📋 {E.plan.open} →</strong>
+            <span className="small muted">{fill(E.plan.summary, {
+              total: f(planTotal), bought: itemsDone, items: (planItems ?? []).length, done: tasksDone, tasks: (planTasks ?? []).length,
+            })}</span>
+          </Link>
+        ) : !closed && (
+          <details className="card">
+            <summary className="btn-link">📋 {E.plan.make}</summary>
+            <div className="stack" style={{ marginTop: "var(--s2)" }}>
+              <p className="small muted" style={{ margin: 0 }}>{E.plan.makeLead}</p>
+              <ActionForm action={makePlan.bind(null, gid, eid)} errors={t.errors} submit={E.plan.make}>
+                <div className="field">
+                  <label htmlFor="plan-guests">{E.plan.guests}</label>
+                  <input id="plan-guests" name="guests" className="input num" inputMode="numeric" required
+                    defaultValue={(ev.guests as number | null) ?? TEMPLATES[isEventKind(ev.kind as unknown) ? (ev.kind as keyof typeof TEMPLATES) : "other"].guests} />
+                  <span className="hint">{E.plan.guestsHint}</span>
+                </div>
+              </ActionForm>
+            </div>
+          </details>
         )}
 
         <div className="mm-bar" style={{ position: "static", margin: 0, borderRadius: "var(--radius)" }}>

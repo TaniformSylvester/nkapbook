@@ -23,6 +23,9 @@ export type EventReportInput = {
   lines: { label: string; amount: number }[];
   gifts: { name: string; description: string }[];
   owers: { name: string; amount: number }[];
+  /** from the event plan, shown while the event is open */
+  budget?: number;
+  perMember?: number;
 };
 
 export function composeEventMessage(lang: Lang, d: EventReportInput, showAmounts = true): string {
@@ -35,6 +38,8 @@ export function composeEventMessage(lang: Lang, d: EventReportInput, showAmounts
   if (d.note) out.push(d.note);
 
   out.push("");
+  if (!d.closed && d.budget) out.push(fill(m.budget, { amount: f(d.budget) }));
+  if (!d.closed && d.perMember) out.push(fill(m.share, { amount: f(d.perMember) }));
   if (d.due > 0 || d.collected > 0) out.push(fill(m.collected, { paid: f(d.collected), due: f(d.due) }));
   if (!d.closed && d.due > 0 && d.dueDate) out.push(fill(m.payBy, { date: long(d.dueDate) }));
   if (d.handedOver > 0 && d.handedTo) out.push(fill(m.handed, { name: d.handedTo, amount: f(d.handedOver) }));

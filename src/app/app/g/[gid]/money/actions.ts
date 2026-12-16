@@ -161,10 +161,12 @@ export async function addEventExpense(gid: string, eid: string, _p: ActionResult
   if (!label || !amount || !UUID.test(eid)) return { error: "invalid" };
   const okReceipt = receipt.startsWith(`${gid}/${eid}/`) && /^[0-9a-f/-]+\.(jpg|png|webp)$/i.test(receipt);
   const sb = await supabaseServer();
+  const id = opId(f);
   const { error } = await sb.rpc("add_event_expense", {
-    p_id: opId(f), p_event: eid, p_label: label, p_amount: amount, p_method: method(f), p_receipt: okReceipt ? receipt : null,
+    p_id: id, p_event: eid, p_label: label, p_amount: amount, p_method: method(f), p_receipt: okReceipt ? receipt : null,
   });
   if (error) return { error: errorKey(error) };
+  await linkPlanItem(sb, eid, str(f, "plan_item_id"), id);
   revalidatePath(`/app/g/${gid}`, "layout");
   return { ok: true };
 }
@@ -236,7 +238,17 @@ export async function payEvent(gid: string, eventId: string, memberId: string, a
 export async function eventPayout(gid: string, eventId: string, _p: ActionResult, f: FormData): Promise<ActionResult> {
   const amount = parseAmount(str(f, "amount"));
   if (!amount) return { error: "invalid" };
-  return run(gid, [{ type: "event_payout", id: opId(f), event_id: eventId, amount, method: method(f) }]);
+  const id = opId(f);
+  const r = await run(gid, [{ type: "event_payout", id, event_id: eventId, amount, method: method(f) }]);
+  if (r?.ok) await linkPlanItem(await supabaseServer(), eventId, str(f, "plan_item_id"), id);
+  return r;
+}
+
+/** A planned item that was just bought (or handed over) points at its ledger line, for "planned vs spent". */
+async function linkPlanItem(sb: Awaited<ReturnType<typeof supabaseServer>>, eid: string, itemId: string, entryId: string) {
+  if (!UUID.test(itemId)) return;
+  await sb.from("event_plan_items").update({ spent_entry_id: entryId }).eq("id", itemId).eq("event_id", eid).is("spent_entry_id", null);
+  revalidatePath(`/app/g`, "layout");
 }
 
 /** Same seed + same key = same id, so sending the share-out twice never records it twice. */
