@@ -12,7 +12,7 @@ export default async function EventsPage({ params }: { params: Promise<{ gid: st
   const { gid } = await params;
   const { sb, group, lang, t } = await getGroupContext(gid);
   const [{ data: events }, { data: bal }, { data: members }] = await Promise.all([
-    sb.from("social_events").select("id, title, kind, due_date, event_date, place, closed_at, created_at").eq("group_id", gid).order("created_at", { ascending: false }),
+    sb.from("social_events").select("id, title, kind, due_date, created_at").eq("group_id", gid).order("created_at", { ascending: false }),
     sb.from("event_balances").select("event_id, due, paid").eq("group_id", gid),
     sb.from("members").select("id, name").eq("group_id", gid).eq("status", "active").order("name"),
   ]);
@@ -38,11 +38,9 @@ export default async function EventsPage({ params }: { params: Promise<{ gid: st
                   <Link className="row" href={`/app/g/${gid}/money/events/${e.id}`}>
                     <span className="row-main">
                       <span className="row-title">{e.title as string}</span>
-                      <span className="row-sub">
-                        {[E.kinds[e.kind as keyof typeof E.kinds], fmtDate(lang, (e.event_date ?? e.created_at) as string, { day: "numeric", month: "short" }), e.place as string | null, e.closed_at ? E.closed : null].filter(Boolean).join(" · ")}
-                      </span>
+                      <span className="row-sub">{E.kinds[e.kind as keyof typeof E.kinds]} · {fmtDate(lang, e.created_at as string, { day: "numeric", month: "short" })}</span>
                     </span>
-                    {s.due > 0 && <span className="num small">{fill(E.collected, { paid: f(s.paid), due: f(s.due) })}</span>}
+                    <span className="num small">{fill(E.collected, { paid: f(s.paid), due: f(s.due) })}</span>
                   </Link>
                 </li>
               );

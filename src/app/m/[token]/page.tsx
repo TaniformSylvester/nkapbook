@@ -23,17 +23,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 type Kind = "contribution_due" | "contribution_paid" | "payout" | "fine_charged" | "fine_paid" | "loan_disbursed" | "loan_interest"
-  | "loan_repaid" | "event_due" | "event_paid" | "event_payout" | "event_expense" | "fund_deposit" | "fund_withdrawal";
-type MemberEvent = {
-  id: string; title: string; kind: string; event_date: string | null; place: string | null; note: string | null;
-  due_date: string | null; closed_at: string | null; balance_to: "fund" | "carry" | null; for_me: boolean;
-  my_due: number; my_paid: number; my_gifts: string[]; attendance: "present" | "absent" | "late" | "excused" | null;
-  report: null | {
-    collected: number; handed_over: number; spent: number; moved_to_fund: number; balance: number;
-    lines: { id: string; label: string; amount: number; receipt: string | null }[];
-    gifts: { name: string; description: string }[];
-  };
-};
+  | "loan_repaid" | "event_due" | "event_paid" | "event_payout" | "fund_deposit" | "fund_withdrawal";
 type View =
   | { status: "not_found" | "revoked" | "rate_limited" | "unavailable" }
   | {
@@ -59,8 +49,6 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   const claimed = (await searchParams)?.claim;
   const claimResult = CLAIM_RESULTS.includes(claimed as ClaimResult) ? (claimed as ClaimResult) : null;
   let v: View = { status: "not_found" };
-  let events: MemberEvent[] = [];
-  const receipts = new Map<string, string>();
   // Link-preview robots (WhatsApp, Facebook, Telegram...) get a plain page: no member data, and the
   // visit doesn't count as the member opening their link.
   const preview = isPreviewBot((await headers()).get("user-agent"));
@@ -81,21 +69,6 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
     } catch (e) {
       console.error("member_view failed", e);
       v = { status: "unavailable" };
-    }
-  }
-  if (v.status === "ok") {
-    // Events are extra: if this part fails, the rest of the page still shows.
-    try {
-      const { data: ev } = await supabaseAdmin().rpc("member_events", { p_token: token });
-      events = Array.isArray(ev) ? (ev as MemberEvent[]) : [];
-      const paths = events.flatMap((e) => e.report?.lines.map((l) => l.receipt) ?? []).filter((x): x is string => Boolean(x));
-      if (paths.length > 0) {
-        const { data: urls } = await supabaseAdmin().storage.from("receipts").createSignedUrls(paths, 3600);
-        for (const u of urls ?? []) if (u.path && u.signedUrl) receipts.set(u.path, u.signedUrl);
-      }
-    } catch (e) {
-      console.error("member_events failed", e);
-      events = [];
     }
   }
   const { lang, t } = await getT(v.status === "ok" ? v.group.language : undefined);
@@ -233,65 +206,6 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
             </p>
           )}
         </section>
-
-        {events.length > 0 && (
-          <section className="stack" id="events">
-            <h2>{me.eventsTitle}</h2>
-            {events.map((e) => {
-              const owe = Math.max(0, e.my_due - e.my_paid);
-              const r = e.report;
-              const left = r ? r.collected - r.handed_over - r.spent : 0;
-              return (
-                <article key={e.id} className="card stack" style={{ gap: "var(--s2)" }}>
-                  <div>
-                    <h3 style={{ margin: 0 }}>{e.title}</h3>
-                    <p className="small muted" style={{ margin: 0 }}>
-                      {[t.events.kinds[e.kind as keyof typeof t.events.kinds], e.event_date ? day(e.event_date) : null, e.place, e.closed_at ? t.events.closed : null].filter(Boolean).join(" · ")}
-                    </p>
-                  </div>
-                  {e.note && <p className="small" style={{ margin: 0 }}>{e.note}</p>}
-                  {e.for_me && <p className="note small" style={{ margin: 0 }}>{me.forYou}</p>}
-                  {owe > 0 && (
-                    <p className="error" style={{ margin: 0 }}>
-                      {fill(me.youOwe, { amount: fcfa(owe) })}{e.due_date ? ` · ${fill(t.events.msg.payBy, { date: day(e.due_date) })}` : ""}
-                    </p>
-                  )}
-                  {owe === 0 && e.my_paid > 0 && <p className="small" style={{ margin: 0 }}>✓ {fill(me.youPaid, { amount: fcfa(e.my_paid) })}</p>}
-                  {e.my_gifts.map((g) => <p key={g} className="small" style={{ margin: 0 }}>{fill(me.youBring, { what: g })}</p>)}
-                  {e.attendance && <p className="small muted" style={{ margin: 0 }}>{fill(me.attendance, { status: t.attendance[e.attendance] })}</p>}
-                  {r && (
-                    <details>
-                      <summary className="btn-link">{t.events.msg.report.replace(/:\s*$/, "")}</summary>
-                      <ul className="list">
-                        <li className="row"><span className="row-main">{t.live.collected}</span><span className="num in">{fcfa(r.collected)}</span></li>
-                        {r.handed_over > 0 && <li className="row"><span className="row-main">{fill(t.events.handedOver, { amount: fcfa(r.handed_over) })}</span></li>}
-                        {r.lines.map((l) => (
-                          <li key={l.id} className="row">
-                            <span className="row-main">
-                              {l.label}
-                              {l.receipt && receipts.get(l.receipt) && <> · <a href={receipts.get(l.receipt)} target="_blank" rel="noreferrer">{t.events.seeReceipt}</a></>}
-                            </span>
-                            <span className="num">{fcfa(l.amount)}</span>
-                          </li>
-                        ))}
-                        <li className="row"><span className="row-main row-title">{left < 0 ? t.events.overspent : t.events.balance}</span><span className="num">{fcfa(Math.abs(left))}</span></li>
-                      </ul>
-                      {left > 0 && <p className="small muted">{r.moved_to_fund > 0 ? fill(t.events.wentToFund, { amount: fcfa(r.moved_to_fund) }) : t.events.carried}</p>}
-                      {r.gifts.length > 0 && (
-                        <>
-                          <p className="small" style={{ marginBottom: 0 }}>{t.events.gifts}</p>
-                          <ul className="small" style={{ marginTop: 0 }}>
-                            {r.gifts.map((g, i) => <li key={i}>{g.name}: {g.description}</li>)}
-                          </ul>
-                        </>
-                      )}
-                    </details>
-                  )}
-                </article>
-              );
-            })}
-          </section>
-        )}
 
         <section className="stack">
           <h2>{me.history}</h2>
