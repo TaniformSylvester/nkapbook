@@ -1,4 +1,5 @@
 "use server";
+import { createPlan, parseGuests } from "@/lib/event-plan";
 import { createHash, randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -148,6 +149,9 @@ export async function createEvent(gid: string, eventId: string, _p: ActionResult
   });
   if (error) return { error: errorKey(error) };
   revalidatePath(`/app/g/${gid}`, "layout");
+  // Guests given: NkapBook makes the plan straight away and opens it.
+  const guests = parseGuests(str(f, "guests"));
+  if (guests && !(await createPlan(sb, gid, eventId, guests))) redirect(`/app/g/${gid}/money/events/${eventId}/plan`);
   redirect(`/app/g/${gid}/money/events/${eventId}`);
 }
 
