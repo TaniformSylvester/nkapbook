@@ -7,13 +7,9 @@ import pcm from "@/i18n/pcm";
 // The member page is a server component; stub its server-only dependencies.
 vi.mock("server-only", () => ({}));
 let view: unknown;
-let events: unknown = [];
 let lang: "en" | "pcm" = "pcm";
 vi.mock("@/lib/supabase/admin", () => ({
-  supabaseAdmin: () => ({
-    rpc: async (name: string) => { rpcCalls++; return { data: name === "member_events" ? events : view, error: null }; },
-    storage: { from: () => ({ createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: `https://signed.example/${p}` })) }) }) },
-  }),
+  supabaseAdmin: () => ({ rpc: async () => { rpcCalls++; return { data: view, error: null }; } }),
 }));
 vi.mock("@/lib/client-ip", () => ({ clientIp: async () => "127.0.0.1" }));
 let ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120.0 Mobile Safari/537.36";
@@ -127,43 +123,5 @@ describe("member page: payout witnessed at the meeting", () => {
     const html = await render();
     expect(html).toContain("Confirmed in person at the meeting");
     expect(html).not.toContain("Yes, I received");
-  });
-});
-
-describe("member page: group events", () => {
-  beforeEach(() => { events = []; });
-  it("shows the event, what the member owes, what they bring, and the spending report once closed", async () => {
-    view = mary;
-    lang = "en";
-    events = [
-      { id: "e1", title: "End-of-year party", kind: "party", event_date: "2026-12-27", place: "Mama Rose hall", note: "Bring your children.",
-        due_date: "2026-12-20", closed_at: null, balance_to: null, for_me: false, my_due: 10000, my_paid: 4000,
-        my_gifts: ["2 crates of drinks"], attendance: null, report: null },
-      { id: "e2", title: "Visit to Pa Joe", kind: "visit", event_date: "2026-11-02", place: null, note: null, due_date: null,
-        closed_at: "2026-11-05T10:00:00Z", balance_to: "fund", for_me: false, my_due: 2000, my_paid: 2000, my_gifts: [], attendance: "absent",
-        report: { collected: 40000, handed_over: 0, spent: 30000, moved_to_fund: 10000, balance: 0,
-          lines: [{ id: "x1", label: "Transport", amount: 15000, receipt: "g/e2/r.jpg" }, { id: "x2", label: "Gifts", amount: 15000, receipt: null }],
-          gifts: [{ name: "Ma Grace", description: "Fruit basket" }] } },
-    ];
-    const html = await render();
-    expect(html).toContain("Group events");
-    expect(html).toContain("End-of-year party");
-    expect(html).toContain("Mama Rose hall");
-    expect(html).toContain("You still owe 6,000 FCFA");
-    expect(html).toContain("You bring: 2 crates of drinks");
-    expect(html).toContain("You paid 2,000 FCFA");
-    expect(html).toContain("At the event: Absent");
-    expect(html).toContain("Spending report");
-    expect(html).toContain("Transport");
-    expect(html).toContain("https://signed.example/g/e2/r.jpg");
-    expect(html).toContain("10,000 FCFA went back to the savings fund.");
-    expect(html).toContain("Ma Grace: Fruit basket");
-  });
-
-  it("the page still shows when events can't be loaded", async () => {
-    view = mary;
-    lang = "en";
-    events = { not: "a list" };
-    expect(await render()).toContain("Hello Mary");
   });
 });

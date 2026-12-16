@@ -22,38 +22,13 @@ export function EventForm({ t, cur, members, action }: {
         <div className="field">
           <label htmlFor="kind">{E.kind}</label>
           <select id="kind" name="kind" className="input" defaultValue="death">
-            {(["death", "birth", "wedding", "party", "anniversary", "visit", "other"] as const).map((k) => <option key={k} value={k}>{E.kinds[k]}</option>)}
+            {(["death", "birth", "wedding", "other"] as const).map((k) => <option key={k} value={k}>{E.kinds[k]}</option>)}
           </select>
         </div>
         <div className="field">
           <label htmlFor="due_date">{E.due}</label>
           <input id="due_date" name="due_date" type="date" className="input" />
         </div>
-      </div>
-      <div className="grid2">
-        <div className="field">
-          <label htmlFor="event_date">{E.when}</label>
-          <input id="event_date" name="event_date" type="date" className="input" />
-        </div>
-        <div className="field">
-          <label htmlFor="place">{E.place}</label>
-          <input id="place" name="place" className="input" maxLength={120} placeholder={E.placePlaceholder} />
-        </div>
-      </div>
-      <div className="field">
-        <label htmlFor="guests">{E.plan.guestsNew}</label>
-        <span className="hint" id="guests-hint">{E.plan.guestsNewHint}</span>
-        <input id="guests" name="guests" className="input num" inputMode="numeric" aria-describedby="guests-hint"
-          onChange={(e) => {
-            // with a plan, each member's share comes from the budget ("Ask each member"), so don't charge the default now
-            const planned = e.target.value.trim() !== "";
-            if (planned && amount === "2000") setAmount("0");
-            if (!planned && amount === "0") setAmount("2000");
-          }} />
-      </div>
-      <div className="field">
-        <label htmlFor="note">{E.note}</label>
-        <textarea id="note" name="note" className="input" rows={2} maxLength={500} placeholder={E.notePlaceholder} />
       </div>
       <div className="field">
         <label htmlFor="for_member_id">{E.forMember}</label>
@@ -64,8 +39,7 @@ export function EventForm({ t, cur, members, action }: {
       </div>
       <div className="field">
         <label htmlFor="amount">{fill(E.perMember, { cur })}</label>
-        <span className="hint" id="amount-hint">{E.noCollection}</span>
-        <input id="amount" name="amount" className="input num" inputMode="numeric" required value={amount} onChange={(e) => setAmount(e.target.value)} aria-describedby="amount-hint" />
+        <input id="amount" name="amount" className="input num" inputMode="numeric" required value={amount} onChange={(e) => setAmount(e.target.value)} />
       </div>
       <details>
         <summary className="btn-link">{E.adjust}</summary>
