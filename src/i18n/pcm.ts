@@ -1104,7 +1104,28 @@ const pcm: Dict = {
     revoked: "This link no di work again. Ask your secretary make e send you the new one.",
     notFound: "We no fit find this link. Check say you copy all of am, or ask your secretary.",
     rateLimited: "Too many visit from this connection. Wait small.",
+    record: {
+      title: "My record",
+      onTime: "I don pay everything for {ok} of {n} meetings",
+      streak: "{n} meetings one after the other ✓",
+      since: "Since {date}",
+      lead: "E count the meetings weh you don pay everything weh you suppose pay.",
+      share: "Share my record",
+      shareText: "My njangi record for NkapBook ({group}): I don pay everything for {ok} of {n} meetings since {date}. https://nkapbook.com",
+    },
+    invite: {
+      title: "You dey another njangi?",
+      text: "Start am for NkapBook too. Every new group get 2 months free.",
+      cta: "Start a group",
+    },
     claim: {
+      sms: {
+        label: "Paste your MoMo or Orange Money SMS (if you want)",
+        placeholder: "Paste the SMS weh dem send you here, we go fill the form for you",
+        filled: "We don fill am from your SMS. Check the amount and the ID, then send.",
+        partial: "We fill some part. Abeg check am and finish am.",
+        none: "We no fit read that SMS. Abeg fill the form yourself.",
+      },
       title: "You pay with MoMo or bank?",
       lead: "Tell your treasurer here. E go count when e confirm say the money don reach.",
       amount: "How much",

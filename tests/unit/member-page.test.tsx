@@ -7,9 +7,16 @@ import pcm from "@/i18n/pcm";
 // The member page is a server component; stub its server-only dependencies.
 vi.mock("server-only", () => ({}));
 let view: unknown;
+let record: unknown = null;
 let lang: "en" | "pcm" = "pcm";
 vi.mock("@/lib/supabase/admin", () => ({
-  supabaseAdmin: () => ({ rpc: async () => { rpcCalls++; return { data: view, error: null }; } }),
+  supabaseAdmin: () => ({
+    rpc: async (name: string) => {
+      if (name === "member_record") return { data: record, error: null };
+      rpcCalls++;
+      return { data: view, error: null };
+    },
+  }),
 }));
 vi.mock("@/lib/client-ip", () => ({ clientIp: async () => "127.0.0.1" }));
 let ua = "Mozilla/5.0 (Linux; Android 13) Chrome/120.0 Mobile Safari/537.36";
@@ -123,5 +130,32 @@ describe("member page: payout witnessed at the meeting", () => {
     const html = await render();
     expect(html).toContain("Confirmed in person at the meeting");
     expect(html).not.toContain("Yes, I received");
+  });
+});
+
+describe("member page: payment record and invite", () => {
+  beforeEach(() => {
+    view = mary;
+    lang = "en";
+  });
+
+  it("shows the record, a share button and the invite when there is a record", async () => {
+    record = { group_id: "00000000-0000-4000-8000-000000000001", meetings: 12, on_time: 11, streak: 5, since: "2026-01-05" };
+    const html = await render();
+    expect(html).toContain("Up to date at 11 of 12 meetings");
+    expect(html).toContain("5 meetings in a row");
+    expect(html).toContain("Share my record");
+    expect(html).toContain("https://wa.me/?text=");
+    expect(html).toContain("Start a group");
+    expect(html).toContain("/r/NKAP-");
+    record = null;
+  });
+
+  it("still works without a record, and offers to read the MoMo SMS", async () => {
+    record = null;
+    const html = await render();
+    expect(html).not.toContain("My record");
+    expect(html).not.toContain("Start a group");
+    expect(html).toContain("Paste your MoMo or Orange Money SMS");
   });
 });

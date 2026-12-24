@@ -11,7 +11,10 @@ import { formatMoney } from "@/lib/money";
 import { isPreviewBot } from "@/lib/bots";
 import type { Method } from "@/lib/offline/types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { inviteLink } from "@/lib/referral";
+import { waLink } from "@/lib/whatsapp";
 import { claimPayment, confirmPayout } from "./actions";
+import { SmsFill } from "./SmsFill";
 
 // Private page: never indexed, never cached by shared caches (see next.config.ts headers).
 export const metadata: Metadata = {
@@ -24,6 +27,7 @@ export const dynamic = "force-dynamic";
 
 type Kind = "contribution_due" | "contribution_paid" | "payout" | "fine_charged" | "fine_paid" | "loan_disbursed" | "loan_interest"
   | "loan_repaid" | "event_due" | "event_paid" | "event_payout" | "fund_deposit" | "fund_withdrawal";
+type MemberRecord = { group_id: string; meetings: number; on_time: number; streak: number; since: string | null };
 type View =
   | { status: "not_found" | "revoked" | "rate_limited" | "unavailable" }
   | {
@@ -69,6 +73,17 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
     } catch (e) {
       console.error("member_view failed", e);
       v = { status: "unavailable" };
+    }
+  }
+  // The payment record is extra: the page still works without it.
+  let rec: MemberRecord | null = null;
+  if (v.status === "ok") {
+    try {
+      const { data, error } = await supabaseAdmin().rpc("member_record", { p_token: token });
+      if (error) throw error;
+      rec = (data as MemberRecord | null) ?? null;
+    } catch (e) {
+      console.error("member_record failed", e);
     }
   }
   const { lang, t } = await getT(v.status === "ok" ? v.group.language : undefined);
@@ -138,6 +153,18 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           </ul>
         )}
 
+        {rec && rec.meetings > 0 && (
+          <section className="card stack" id="record">
+            <h2 style={{ margin: 0 }}>{me.record.title}</h2>
+            <p style={{ margin: 0, fontSize: "1.25rem", fontWeight: 700 }}>{fill(me.record.onTime, { ok: rec.on_time, n: rec.meetings })}</p>
+            {rec.streak >= 2 && <p className="small" style={{ margin: 0 }}>{fill(me.record.streak, { n: rec.streak })}</p>}
+            <p className="small muted" style={{ margin: 0 }}>{rec.since ? `${fill(me.record.since, { date: day(rec.since) })} · ` : ""}{me.record.lead}</p>
+            <a className="btn btn-ghost btn-block" target="_blank" rel="noopener" href={waLink(null, fill(me.record.shareText, {
+              group: v.group.name, ok: rec.on_time, n: rec.meetings, date: rec.since ? day(rec.since) : "",
+            }))}>{me.record.share}</a>
+          </section>
+        )}
+
         <section className="card stack" id="paid">
           <h2 style={{ margin: 0 }}>{me.claim.title}</h2>
           <p className="small muted" style={{ margin: 0 }}>{me.claim.lead}</p>
@@ -146,6 +173,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
               {me.claim.results[claimResult]}
             </p>
           )}
+          <SmsFill s={me.claim.sms} />
           <form action={claimPayment.bind(null, token)} className="stack">
             <div className="grid2">
               <div className="field">
@@ -233,6 +261,13 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
             </ul>
           )}
         </section>
+        {rec && (
+          <section className="card stack" id="invite">
+            <h2 style={{ margin: 0 }}>{me.invite.title}</h2>
+            <p className="small" style={{ margin: 0 }}>{me.invite.text}</p>
+            <a className="btn btn-block" href={inviteLink(rec.group_id)}>{me.invite.cta}</a>
+          </section>
+        )}
         <p className="small muted">🔒 {me.privateNote}</p>
         <p className="small" style={{ margin: 0 }}>
           <a href="/app" className="official-link">{me.officialSignIn}</a>

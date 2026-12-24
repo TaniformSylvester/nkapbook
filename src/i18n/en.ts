@@ -391,7 +391,28 @@ const en = {
     revoked: "This link no longer works. Ask your secretary to send you the new one.",
     notFound: "We can’t find this link. Check that you copied all of it, or ask your secretary.",
     rateLimited: "Too many visits from this connection. Please wait a few minutes.",
+    record: {
+      title: "My record",
+      onTime: "Up to date at {ok} of {n} meetings",
+      streak: "{n} meetings in a row ✓",
+      since: "Since {date}",
+      lead: "Counts the meetings where everything due was paid by that meeting.",
+      share: "Share my record",
+      shareText: "My njangi record on NkapBook ({group}): up to date at {ok} of {n} meetings since {date}. https://nkapbook.com",
+    },
+    invite: {
+      title: "In another njangi?",
+      text: "Start it on NkapBook too. Every new group gets 2 months free.",
+      cta: "Start a group",
+    },
     claim: {
+      sms: {
+        label: "Paste your MoMo or Orange Money SMS (optional)",
+        placeholder: "Paste the confirmation SMS here and we fill the form for you",
+        filled: "Filled from your SMS. Check the amount and ID, then send.",
+        partial: "Part of the form was filled. Please check and complete it.",
+        none: "We couldn't read that SMS. Please fill the form yourself.",
+      },
       title: "Paid by MoMo or bank?",
       lead: "Tell your treasurer here. It counts once they confirm the money arrived.",
       amount: "Amount",
