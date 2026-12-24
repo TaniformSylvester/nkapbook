@@ -391,7 +391,28 @@ const fr: Dict = {
     revoked: "Ce lien ne fonctionne plus. Demandez le nouveau lien à votre secrétaire.",
     notFound: "Lien introuvable. Vérifiez que vous l’avez copié en entier, ou demandez à votre secrétaire.",
     rateLimited: "Trop de visites depuis cette connexion. Patientez quelques minutes.",
+    record: {
+      title: "Mon historique",
+      onTime: "À jour à {ok} réunions sur {n}",
+      streak: "{n} réunions de suite ✓",
+      since: "Depuis le {date}",
+      lead: "Compte les réunions où tout ce qui était dû était payé à cette réunion.",
+      share: "Partager mon historique",
+      shareText: "Mon historique de njangi sur NkapBook ({group}) : à jour à {ok} réunions sur {n} depuis le {date}. https://nkapbook.com",
+    },
+    invite: {
+      title: "Dans une autre njangi ?",
+      text: "Lancez-la aussi sur NkapBook. Chaque nouveau groupe a 2 mois gratuits.",
+      cta: "Créer un groupe",
+    },
     claim: {
+      sms: {
+        label: "Collez votre SMS MoMo ou Orange Money (facultatif)",
+        placeholder: "Collez le SMS de confirmation ici et nous remplissons le formulaire",
+        filled: "Rempli depuis votre SMS. Vérifiez le montant et l’ID, puis envoyez.",
+        partial: "Une partie du formulaire est remplie. Vérifiez et complétez-le.",
+        none: "Nous n’avons pas pu lire ce SMS. Remplissez le formulaire vous-même.",
+      },
       title: "Payé par MoMo ou banque ?",
       lead: "Signalez-le ici à votre trésorier. Le paiement compte dès qu’il confirme que l’argent est arrivé.",
       amount: "Montant",
