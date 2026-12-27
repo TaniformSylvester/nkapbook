@@ -3,7 +3,7 @@
 // something new, update it here and change UPDATED.
 import { OPERATOR, OPERATOR_RCCM, SUPPORT_EMAIL } from "@/lib/site";
 
-export const UPDATED = "2026-12-09";
+export const UPDATED = "2026-12-27";
 
 export type Section = { id?: string; h: string; p?: string[]; ul?: string[] };
 export type Policy = { title: string; updated: string; intro: string[]; sections: Section[] };
@@ -26,7 +26,8 @@ const en: Policy = {
         "Officials (president, secretary, treasurer): your phone number, used to sign in with a code sent by SMS.",
         "Members: the name your group enters, and only if the group adds them, a phone number and whether the member agreed to WhatsApp reminders. Members don’t need an account.",
         "Group records: contributions, turn order and payouts, attendance, fines, loans, collections for events, meeting notes, and the MoMo transaction references your treasurer types in.",
-        "Payments members report from their private link (amount, method and transaction reference), until the treasurer confirms or declines them.",
+        "Payments members report from their private link: amount, method and transaction reference, and whether the treasurer confirmed them. For bank deposits, also the slip’s date and branch and, if the member adds one, a photo of the slip. Only the group’s officials can open the photo.",
+        "Deposits the treasurer enters from the group’s own account: date, amount, reference and the name shown.",
         "Officials who turn on alerts: the push address your phone’s browser or the NkapBook app gives us, so we can send the alert. Turning alerts off deletes it.",
         "If a group joined through another group’s invitation link: which group invited it, so we can give both the free month.",
         "A history of changes: who recorded or corrected what, and when. Records are never silently edited; a correction is added as a new entry.",
@@ -137,7 +138,8 @@ const fr: Policy = {
         "Responsables (président, secrétaire, trésorier) : votre numéro de téléphone, pour vous connecter avec un code reçu par SMS.",
         "Membres : le nom saisi par votre groupe et, seulement si le groupe l’ajoute, un numéro de téléphone et l’accord du membre pour les rappels WhatsApp. Les membres n’ont pas besoin de compte.",
         "Registres du groupe : cotisations, ordre de passage et versements, présences, amendes, prêts, collectes pour les événements, comptes rendus de réunion, et les références MoMo saisies par votre trésorier.",
-        "Les paiements que les membres signalent depuis leur lien privé (montant, moyen et référence de transaction), jusqu’à ce que le trésorier les confirme ou les refuse.",
+        "Les paiements que les membres signalent depuis leur lien privé : montant, moyen et référence de transaction, et si le trésorier les a confirmés. Pour les dépôts bancaires, aussi la date et l’agence du bordereau et, si le membre l’ajoute, une photo du bordereau. Seuls les responsables du groupe peuvent ouvrir la photo.",
+        "Les dépôts que le trésorier saisit depuis le compte du groupe : date, montant, référence et nom affiché.",
         "Responsables qui activent les alertes : l’adresse d’envoi que fournit le navigateur de votre téléphone ou l’application NkapBook, pour vous envoyer l’alerte. Désactiver les alertes la supprime.",
         "Si un groupe s’est inscrit avec le lien d’invitation d’un autre groupe : quel groupe l’a invité, pour offrir le mois gratuit aux deux.",
         "Un historique des modifications : qui a enregistré ou corrigé quoi, et quand. Rien n’est modifié en silence : une correction est ajoutée comme nouvelle écriture.",

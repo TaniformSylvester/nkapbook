@@ -43,6 +43,9 @@ export default async function MoneyPage({ params }: { params: Promise<{ gid: str
         </div>
         <p className="small muted">{t.money.fundHint}</p>
         <ul className="list">
+          <li><Link className="row" href={`/app/g/${gid}/claims`}>
+            <span className="row-main"><span className="row-title">{t.claims.bank.title}</span><span className="row-sub">{t.claims.moneySub}</span></span><span aria-hidden="true">›</span>
+          </Link></li>
           <li><Link className="row" href={`/app/g/${gid}/money/fines`}>
             <span className="row-main"><span className="row-title">{t.money.fines}</span><span className="row-sub">{fill(t.money.unpaidFines, { amount: f(fineTotal) })}</span></span><span aria-hidden="true">›</span>
           </Link></li>
