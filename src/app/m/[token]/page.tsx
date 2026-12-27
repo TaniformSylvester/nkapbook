@@ -5,6 +5,7 @@ import { LangSwitch } from "@/components/LangSwitch";
 import { Logo } from "@/components/Logo";
 import { fill, type Lang } from "@/i18n";
 import { getT } from "@/i18n/server";
+import { payCode } from "@/lib/bank-match";
 import { clientIp } from "@/lib/client-ip";
 import { fmtDate } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
@@ -14,7 +15,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { inviteLink } from "@/lib/referral";
 import { waLink } from "@/lib/whatsapp";
 import { claimPayment, confirmPayout } from "./actions";
-import { SmsFill } from "./SmsFill";
+import { ClaimForm } from "./ClaimForm";
 
 // Private page: never indexed, never cached by shared caches (see next.config.ts headers).
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ type View =
 // Money in (+) or owed/received (no sign) from the member's point of view.
 const PAID_KINDS: Kind[] = ["contribution_paid", "fine_paid", "loan_repaid", "event_paid", "fund_deposit"];
 
-const CLAIM_RESULTS = ["ok", "duplicate", "invalid", "too_many", "rate_limited", "error"] as const;
+const CLAIM_RESULTS = ["ok", "no_photo", "duplicate", "invalid", "bad_date", "too_many", "rate_limited", "error"] as const;
 type ClaimResult = (typeof CLAIM_RESULTS)[number];
 
 export default async function MemberPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams?: Promise<{ claim?: string }> }) {
@@ -77,6 +78,7 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
   }
   // The payment record is extra: the page still works without it.
   let rec: MemberRecord | null = null;
+  let code: number | null = null; // written on bank deposit slips, so the treasurer knows who paid
   if (v.status === "ok") {
     try {
       const { data, error } = await supabaseAdmin().rpc("member_record", { p_token: token });
@@ -85,6 +87,9 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
     } catch (e) {
       console.error("member_record failed", e);
     }
+    const { data, error } = await supabaseAdmin().rpc("member_pay_code", { p_token: token });
+    if (error) console.error("member_pay_code failed", error);
+    else if (typeof data === "number") code = data;
   }
   const { lang, t } = await getT(v.status === "ok" ? v.group.language : undefined);
   const me = t.me;
@@ -169,31 +174,11 @@ export default async function MemberPage({ params, searchParams }: { params: Pro
           <h2 style={{ margin: 0 }}>{me.claim.title}</h2>
           <p className="small muted" style={{ margin: 0 }}>{me.claim.lead}</p>
           {claimResult && (
-            <p className={claimResult === "ok" ? "note small" : "error small"} role={claimResult === "ok" ? "status" : "alert"} style={{ margin: 0 }}>
+            <p className={claimResult === "ok" || claimResult === "no_photo" ? "note small" : "error small"} role={claimResult === "ok" || claimResult === "no_photo" ? "status" : "alert"} style={{ margin: 0 }}>
               {me.claim.results[claimResult]}
             </p>
           )}
-          <SmsFill s={me.claim.sms} />
-          <form action={claimPayment.bind(null, token)} className="stack">
-            <div className="grid2">
-              <div className="field">
-                <label htmlFor="claim-amount">{me.claim.amount}</label>
-                <input id="claim-amount" name="amount" className="input num" inputMode="numeric" pattern="[0-9 ,.]*" required defaultValue={v.totals.contribution_owing > 0 ? v.totals.contribution_owing : undefined} />
-              </div>
-              <div className="field">
-                <label htmlFor="claim-method">{me.claim.method}</label>
-                <select id="claim-method" name="method" className="input" defaultValue="mtn_momo">
-                  {(["mtn_momo", "orange_money", "bank"] as const).map((m) => <option key={m} value={m}>{t.methods[m]}</option>)}
-                </select>
-              </div>
-            </div>
-            <div className="field">
-              <label htmlFor="claim-ref">{me.claim.reference}</label>
-              <span className="hint" id="claim-ref-hint">{me.claim.referenceHint}</span>
-              <input id="claim-ref" name="reference" className="input" required minLength={4} maxLength={64} autoComplete="off" aria-describedby="claim-ref-hint" />
-            </div>
-            <button className="btn btn-block">{me.claim.send}</button>
-          </form>
+          <ClaimForm s={me.claim} methods={t.methods} action={claimPayment.bind(null, token)} code={code ? payCode(code) : null} owing={v.totals.contribution_owing} />
           {(v.claims ?? []).length > 0 && (
             <ul className="list">
               {(v.claims ?? []).map((c) => (

@@ -1,5 +1,5 @@
 // Shared shape for server action results used with useActionState.
-export type ErrorKey = "generic" | "notAllowed" | "needsPresident" | "invalid" | "phone" | "alreadyInvited" | "subscriptionEnded" | "currencyLocked" | "openingDone" | "openingTooLate";
+export type ErrorKey = "generic" | "notAllowed" | "needsPresident" | "invalid" | "phone" | "alreadyInvited" | "subscriptionEnded" | "currencyLocked" | "openingDone" | "openingTooLate" | "depositTwice";
 export type ActionResult = { ok?: boolean; error?: ErrorKey; message?: string; field?: string } | null;
 
 /** Map a Postgres / PostgREST error to a friendly key. */
